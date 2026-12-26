@@ -15,7 +15,7 @@
 | PRD | ✅ 完成 | [docs/PRD.md](PRD.md)：FR-6.1~6.11、验收标准、v1 闭环与非目标、后续版本 |
 | Design | ✅ 完成 | [docs/architecture.md](architecture.md)：技术栈定稿、进程模型/一键启动、六模块边界、Schema(含 FTS5)、REST 契约、目录结构、AI 插件接口、备份恢复、存储策略；[docs/ui-spec.md](ui-spec.md)：九大功能区布局、网格+列表双视图、深浅色 Token、精灵图查看器、批量模式（t4） |
 | TDD/WBS | ⏳ | — |
-| Implementation | 🔶 进行中 | t5 后端核心 ✅：server/src（core 状态机/事件总线/日志/安全路径 + modules collector/downloads/library(ingest·LRU)/search/license/projects·collections/export/import/ai-plug/settings/backup + routes /api/v1 全契约 + index 引导）；adapters/sqlite（迁移器+001_init.sql 全 DDL 含 FTS5 trigram 与触发器）；tests 6 文件 24 用例全绿；服务冒烟启动通过（health/stats） |
+| Implementation | 🔶 进行中 | t5 后端核心 ✅：server/src（core 状态机/事件总线/日志/安全路径 + modules collector/downloads/library(ingest·LRU)/search/license/projects·collections/export/import/ai-plug/settings/backup + routes /api/v1 全契约 + index 引导）；adapters/sqlite（迁移器+001_init.sql 全 DDL 含 FTS5 trigram 与触发器）；tests 6 文件 24 用例全绿；服务冒烟启动通过（health/stats）。**t6 采集管线 ✅**：modules/collector（keywords 中英关键词库8类+话题、rate-limiter 双档配额/指数退避±25%抖动/Retry-After、analyzer 清单/大文件标记/预览图/活跃度、license-detector SPDX+README声明+子目录授权+代码证≠资产证隔离、pipeline 发现→分析→分批交接/增量seen游标/取消检查点/崩溃恢复、scheduler 定时）、adapters/github HttpGithubGateway（ETag缓存/Link分页/限流头喂门/可选token提速/code search降级）、tests/collector 6文件40用例全绿（node --test，稳定复跑×2） |
 | QA / UAT / Release | ⏳ | — |
 
 ## 关键决策（持续追加）
@@ -33,6 +33,9 @@
 - **2026-12-26** 发起人授权远程仓库 origin=https://github.com/xiaochang177-ops/-GameAsset-Hub.git；阶段里程碑可自行 push，冲突以远端为准 rebase。
 - **2026-12-26** 检索实现细节：trigram 对 <3 字符查询无法成组，SearchService 降级 LIKE 子串匹配（≥3 字符走 FTS MATCH）；中文短词检索由此覆盖。
 - **2026-12-26** 入库保留原始目录结构落 assets.rel_path（内容寻址存储不变，来源路径另存 asset_sources.path_in_repo）；本地导入跳过可执行/隐藏文件。
+- **2026-12-26** t6 并发合并口径：state-machine.ts 与 events.ts 被并行贡献覆盖后按「双 API 并留」合并（状态机补 scanning→classifying 边与 RETRYABLE_STAGES/isTerminal/recoverCrashed；EventBus 同时支持 on(fn)/on(topic,fn) 与 emit(event)/emit(topic,payload)），避免互踩。
+- **2026-12-26** computeBackoff 修正：cap 在抖动之后生效（硬上界），此前抖动可越 cap 25%。
+- **2026-12-26** t6 测试运行器偏离架构：用 node --test + Node 类型剥离（零依赖，环境无 vitest CLI 入口时最稳）；.ts 直导需扩展名、禁 enum/namespace/参数属性。根级 tests/*.test.ts（队友 WIP）以 .js 扩展导入报 ERR_MODULE_NOT_FOUND，待其自修。
 
 ## 环境快照（2026-12-26 实测）
 
