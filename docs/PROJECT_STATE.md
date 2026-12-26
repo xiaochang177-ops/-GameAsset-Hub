@@ -5,14 +5,14 @@
 
 ## 当前阶段
 
-**Feasibility ✅ 已完成**（t1，researcher，2026-12-26）→ 下一阶段：PRD。
+**PRD ✅ 已完成**（t2，pm，2026-12-26）→ 下一阶段：Design。
 
 ## 阶段进度
 
 | 阶段 | 状态 | 产出 |
 |---|---|---|
 | Feasibility | ✅ 完成 | [docs/research/feasibility.md](research/feasibility.md)；Git 仓库已初始化 |
-| PRD | ⏳ 待开始 | — |
+| PRD | ✅ 完成 | [docs/PRD.md](PRD.md)：FR-6.1~6.11、验收标准、v1 闭环与非目标、后续版本 |
 | Design | ⏳ | — |
 | TDD/WBS | ⏳ | — |
 | Implementation | ⏳ | — |
@@ -22,6 +22,9 @@
 
 - **2026-12-26** 技术栈倾向：Node 22 + TS + Fastify + React/Vite + better-sqlite3(FTS5) + sharp + FFmpeg + model-viewer/three.js（详见 feasibility §4–5，待 Design 确认）。
 - **2026-12-26** 差异化定位：网页端+中文UI+GitHub 中心自动采集；开源竞品无强势对手（最接近 electron-dam 17★）。
+- **2026-12-26** v1 范围冻结：闭环十环节（发现→分析→授权→下载→去重→入库→预览→搜索筛选→加入项目→导出），来源仅 GitHub；非目标见 PRD §5。
+- **2026-12-26** 硬约束入档：本地优先/中文UI/Windows/零付费服务/版权证据强制；实施首步装 pnpm（R1）；Token 可配采集（R2）；库容量上限+LRU 清理（R3，默认建议 40GB 待确认）。
+- **2026-12-26** PRD 的 6.1–6.11 章节映射为重建口径（任务书未落盘）；若正式编号有出入按 FR 标题语义一次性重编号（PRD OQ-1）。
 
 ## 环境快照（2026-12-26 实测）
 
