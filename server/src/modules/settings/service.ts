@@ -13,6 +13,17 @@ export const SETTINGS_DEFAULTS: Record<string, unknown> = {
   libraryRoot: '',
 };
 
+/** S1 整改项：不得明文回显的敏感键。 */
+export const SECRET_KEYS = ['githubToken'] as const;
+
+/** 掩码规则：空→空；≤8 位全掩；否则前4+…+后4。 */
+export function maskSecret(value: unknown): string {
+  const s = typeof value === 'string' ? value : '';
+  if (!s) return '';
+  if (s.length <= 8) return '*'.repeat(s.length);
+  return `${s.slice(0, 4)}…${s.slice(-4)}`;
+}
+
 /** 系统设置（FR-6.11）：settings 表 KV，JSON 标量；写时发 setting_change 事件。 */
 export class SettingsService {
   constructor(private db: Database.Database, private bus: EventBus) {}
@@ -28,15 +39,23 @@ export class SettingsService {
     }
     return out;
   }
+  /** 对外视图：敏感键掩码（GET/PUT 响应均用此，写路径仍收明文）。 */
+  view(): Record<string, unknown> {
+    const raw = this.all();
+    for (const k of SECRET_KEYS) raw[k] = maskSecret(raw[k]);
+    return raw;
+  }
   set(patch: Partial<Record<string, unknown>>): Record<string, unknown> {
     const stmt = this.db.prepare(
       `INSERT INTO settings (key,value) VALUES (?,?)
        ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')`);
     for (const [k, v] of Object.entries(patch)) {
       if (v === undefined) continue;
+      // 前端整表回填会把掩码值送回：与现值掩码相同视为“未修改”，跳过写入避免污染真值。
+      if ((SECRET_KEYS as readonly string[]).includes(k) && maskSecret(this.get(k as keyof typeof SETTINGS_DEFAULTS)) === v) continue;
       stmt.run(k, JSON.stringify(v));
       this.bus.emit({ kind: 'setting_change', payload: { key: k } });
     }
-    return this.all();
+    return this.view();
   }
 }

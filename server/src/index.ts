@@ -15,8 +15,10 @@ import { ExportService } from './modules/export/service.js';
 import { SettingsService } from './modules/settings/service.js';
 import { BackupService } from './modules/backup/service.js';
 import { DownloadsService } from './modules/downloads/service.js';
+import { CollectorRunner } from './modules/collector/runner.js';
 import { registerRoutes } from './routes/register.js';
 import { safeJoin } from './core/safe-path.js';
+import { installErrorEnvelope } from './core/errors.js';
 
 const DATA = process.env.HUB_DATA_DIR ?? path.join(process.cwd(), 'data');
 fs.mkdirSync(DATA, { recursive: true });
@@ -33,7 +35,17 @@ const libraryRoot = (settings.get<string>('libraryRoot') || path.join(DATA, 'lib
 const store = new FsLibraryStore(libraryRoot);
 const ingest = new IngestPipeline(db, store, bus);
 
+// D4：事件总线 → events 表落库（管线/下载/入库各阶段主题见 migrations/003 CHECK）
+bus.on(e => {
+  try { db.prepare('INSERT INTO events (kind, payload) VALUES (?,?)').run(e.kind, JSON.stringify(e.payload ?? {})); }
+  catch { /* CHECK 外主题不阻断主流程 */ }
+});
+
+const downloads = new DownloadsService(path.join(DATA, 'cache', 'downloads'), bus, settings.get<number>('concurrency'));
+const runner = new CollectorRunner({ db, bus, downloads, ingest, cacheDir: path.join(DATA, 'cache', 'downloads') });
+
 const app = Fastify({ logger: false });
+installErrorEnvelope(app, (body, status) => log.warn('请求错误', { status, code: body.error.code, message: body.error.message }));
 await app.register(registerRoutes, {
   prefix: '/api/v1',
   db, store,
@@ -46,7 +58,8 @@ await app.register(registerRoutes, {
   settings,
   backup: new BackupService(db, path.join(DATA, 'hub.db'), path.join(DATA, 'backups')),
   ingest,
-  downloads: new DownloadsService(path.join(DATA, 'cache', 'downloads'), bus, settings.get<number>('concurrency')),
+  downloads,
+  runner,
 });
 app.get('/api/v1/files/:name', async (req, reply) => {
   const name = (req.params as { name: string }).name;

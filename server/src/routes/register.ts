@@ -16,6 +16,7 @@ export interface RouteDeps {
   db: Database.Database; store: FsLibraryStore; collector: CollectorService; search: SearchService;
   license: LicenseService; projects: ProjectService; collections: CollectionService; exporter: ExportService;
   settings: SettingsService; backup: BackupService; ingest: IngestPipeline; downloads: DownloadsService;
+  runner?: import('../modules/collector/runner.js').CollectorRunner;
 }
 
 /** REST /api/v1 契约实现（架构 §5）。错误 envelope：{error:{code,message,details?}}。 */
@@ -25,6 +26,7 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
   api.post('/tasks', async (req, reply) => {
     const b = req.body as Record<string, unknown>;
     const id = d.collector.create({ keywords: b.keywords as string | undefined, topics: b.topics as string[] | undefined, repos: b.repos as string[] | undefined });
+    d.runner?.start(id); // D1：创建即驱动执行链
     reply.code(201).send(d.collector.get(id));
   });
   api.get('/tasks', async (req) => d.collector.list((req.query as { status?: string }).status));
@@ -33,7 +35,7 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
     return t ? t : (reply.code(404).send({ error: { code: 'NOT_FOUND', message: '任务不存在' } }), reply);
   });
   api.post('/tasks/:id/cancel', async (req) => { d.collector.cancel(num(req, 'id')); return { ok: true }; });
-  api.post('/tasks/:id/retry', async (req) => { d.collector.retry(num(req, 'id'), (req.body as { stage?: string })?.stage); return { ok: true }; });
+  api.post('/tasks/:id/retry', async (req) => { const st = (req.body as { stage?: string })?.stage; d.collector.retry(num(req, 'id'), st); d.runner?.retry(num(req, 'id'), st as Parameters<NonNullable<RouteDeps['runner']>['retry']>[1]); return { ok: true }; });
 
   // 下载中心（FR-6.4；契约见 architecture §5 /downloads 组）
   api.get('/downloads', () => d.downloads.list());
@@ -97,8 +99,8 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
     reply.code(201).send({ ...r, ok: true, format: b.format ?? 'json', exported: r.rowCount, skippedUndeclared: 0, targetDir: b.targetDir ?? '' });
   });
 
-  api.get('/settings', () => d.settings.all());
-  api.put('/settings', async (req) => d.settings.set(req.body as Record<string, unknown>));
+  api.get('/settings', () => d.settings.view());
+  api.put('/settings', async (req) => d.settings.set((req.body ?? {}) as Record<string, unknown>));
 
   // 统计（前端 StatsPayload 契约：web/src/api/types.ts）
   api.get('/stats', () => {

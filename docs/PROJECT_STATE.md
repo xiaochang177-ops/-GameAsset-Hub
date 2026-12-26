@@ -37,6 +37,8 @@
 - **2026-12-26** 入库保留原始目录结构落 assets.rel_path（内容寻址存储不变，来源路径另存 asset_sources.path_in_repo）；本地导入跳过可执行/隐藏文件。
 - **2026-12-26** t8 集成决定：① /downloads 契约缺口按前端 DownloadJob 视图补齐，进行中置前排序；② /stats 严格对齐前端 StatsPayload；③ 迁移 002 放宽 events.kind CHECK；④ 监听默认 127.0.0.1，lanEnabled=true 绑 0.0.0.0；⑤ web/dist 存在时 setNotFoundHandler 静态托管+SPA 回退；⑥ 模块内导入统一 .js 说明符（NodeNext），collector 的 .ts 写法全部改写，tsc 零错误。
 - **2026-12-26** t8 教训：PowerShell 5.1 下 `Get-Content -Raw`+`Set-Content` 会按 ANSI 读写而损坏 UTF-8 中文注释——批量改码须用 `[System.IO.File]::ReadAllText/WriteAllText` 配 UTF8Encoding($false)；.ps1/.bat 含中文在无 BOM 时会被当 ANSI 解析致 ParserError，脚本注释改用 ASCII。
+- **2026-12-26** 安全整改 t14：S1 GET/PUT /api/v1/settings 敏感键（SECRET_KEYS=['githubToken']）改为掩码视图 `SettingsService.view()`（前4…后4，≤8 位全掩），写路径仍收明文；前端整表回填会把掩码送回，故 set() 对「与现值掩码相同」的敏感键跳过写入以免污染真值。S2 新增 server/src/core/errors.ts（errorCodeOf/toEnvelope/installErrorEnvelope），index.ts 装全局 setErrorHandler，把裸 400/415/校验错统一为 {error:{code,message}}（INVALID_BODY/UNSUPPORTED_MEDIA_TYPE/VALIDATION_FAILED 等稳定码）。单测 tests/security/{settings-mask,error-envelope}.test.ts 共 14 用例绿。
+- **2026-12-26** 迁移修复：003_task_wiring.sql 原写法 `ALTER TABLE tasks ADD COLUMN run_id TEXT UNIQUE` 在 SQLite 报 "Cannot add a UNIQUE column" 使任何全新库初始化失败——改为 ADD COLUMN + `CREATE UNIQUE INDEX ux_tasks_run_id`（语义等价）。
 - **2026-12-26** t6 并发合并口径：state-machine.ts 与 events.ts 被并行贡献覆盖后按「双 API 并留」合并（状态机补 scanning→classifying 边与 RETRYABLE_STAGES/isTerminal/recoverCrashed；EventBus 同时支持 on(fn)/on(topic,fn) 与 emit(event)/emit(topic,payload)），避免互踩。
 - **2026-12-26** computeBackoff 修正：cap 在抖动之后生效（硬上界），此前抖动可越 cap 25%。
 - **2026-12-26** t6 测试运行器偏离架构：用 node --test + Node 类型剥离（零依赖，环境无 vitest CLI 入口时最稳）；.ts 直导需扩展名、禁 enum/namespace/参数属性。根级 tests/*.test.ts（队友 WIP）以 .js 扩展导入报 ERR_MODULE_NOT_FOUND，待其自修。
