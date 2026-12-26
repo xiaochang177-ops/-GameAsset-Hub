@@ -27,12 +27,12 @@ export default function DashboardPage() {
       <section className="gh-statgrid">
         {!stats ? <Skeleton rows={1} /> : (
           <>
-            <div className="statcard"><b>{stats.assetCount}</b><span>入库资产</span></div>
-            <div className="statcard"><b>{stats.packCount}</b><span>资产包</span></div>
-            <div className="statcard"><b>{stats.projectCount}</b><span>游戏项目</span></div>
-            <div className="statcard"><b>{stats.downloadsActive}</b><span>进行中下载</span></div>
-            <div className="statcard"><b>{fmtBytes(stats.diskUsedBytes)}</b><span>磁盘占用 / {fmtBytes(stats.maxBytes)}</span></div>
-            <div className="statcard"><b>{stats.licenseApprovedPct}%</b><span>授权已确认率</span></div>
+            <div className="gh-statcard"><b className="num">{stats.assetCount}</b><span className="lab">入库资产</span></div>
+            <div className="gh-statcard"><b className="num">{stats.packCount}</b><span className="lab">资产包</span></div>
+            <div className="gh-statcard"><b className="num">{stats.projectCount}</b><span className="lab">游戏项目</span></div>
+            <div className="gh-statcard"><b className="num">{stats.downloadsActive}</b><span className="lab">进行中下载</span></div>
+            <div className="gh-statcard"><b className="num">{fmtBytes(stats.diskUsedBytes)}</b><span className="lab">磁盘占用 / {fmtBytes(stats.maxBytes)}</span></div>
+            <div className="gh-statcard"><b className="num">{stats.licenseApprovedPct}%</b><span className="lab">授权已确认率</span></div>
           </>
         )}
       </section>
