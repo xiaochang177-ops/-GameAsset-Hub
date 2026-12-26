@@ -93,7 +93,8 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
   api.post('/export', async (req, reply) => {
     const b = req.body as { assetIds?: number[]; format?: 'csv' | 'json'; copyFiles?: boolean; targetDir?: string };
     const r = d.exporter.export({ assetIds: b.assetIds ?? [], format: b.format ?? 'json', copyFiles: b.copyFiles, targetDir: b.targetDir });
-    reply.code(201).send(r);
+    // 双契约：后端清单字段 + 前端 ExportResult 字段（web/src/api/types.ts）
+    reply.code(201).send({ ...r, ok: true, format: b.format ?? 'json', exported: r.rowCount, skippedUndeclared: 0, targetDir: b.targetDir ?? '' });
   });
 
   api.get('/settings', () => d.settings.all());
@@ -110,7 +111,7 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
     const days: Array<{ date: string; image: number; audio: number; video: number; model3d: number; font: number; data: number }> = [];
     for (let i = 29; i >= 0; i--) {
       const day = new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10);
-      const row = d.db.prepare(`SELECT type, count(*) n FROM assets WHERE date(created_at)=? GROUP BY type`).get(day) as unknown as Array<{ type: string; n: number }> | undefined;
+    const row = d.db.prepare(`SELECT type, count(*) n FROM assets WHERE date(created_at)=? GROUP BY type`).all(day) as Array<{ type: string; n: number }>;
       const byType = new Map((row ?? []).map(r => [r.type, r.n]));
       days.push({
         date: day.slice(5), image: byType.get('image') ?? 0, audio: byType.get('audio') ?? 0,

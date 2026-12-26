@@ -16,6 +16,7 @@ import { SettingsService } from './modules/settings/service.js';
 import { BackupService } from './modules/backup/service.js';
 import { DownloadsService } from './modules/downloads/service.js';
 import { registerRoutes } from './routes/register.js';
+import { safeJoin } from './core/safe-path.js';
 
 const DATA = process.env.HUB_DATA_DIR ?? path.join(process.cwd(), 'data');
 fs.mkdirSync(DATA, { recursive: true });
@@ -49,7 +50,9 @@ await app.register(registerRoutes, {
 });
 app.get('/api/v1/files/:name', async (req, reply) => {
   const name = (req.params as { name: string }).name;
-  const p = path.join(libraryRoot, name.slice(0, 2), name);
+  let p: string;
+  try { p = safeJoin(libraryRoot, name.slice(0, 2), name); }
+  catch { return reply.code(404).send({ error: { code: 'NOT_FOUND', message: '路径穿越被拒' } }); }
   if (!fs.existsSync(p)) return reply.code(404).send({ error: { code: 'NOT_FOUND', message: '文件不存在' } });
   return reply.type(guessMime(name)).send(fs.createReadStream(p));
 });
