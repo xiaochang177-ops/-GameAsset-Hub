@@ -43,6 +43,7 @@
 - **2026-12-26** computeBackoff 修正：cap 在抖动之后生效（硬上界），此前抖动可越 cap 25%。
 - **2026-12-26** t6 测试运行器偏离架构：用 node --test + Node 类型剥离（零依赖，环境无 vitest CLI 入口时最稳）；.ts 直导需扩展名、禁 enum/namespace/参数属性。根级 tests/*.test.ts（队友 WIP）以 .js 扩展导入报 ERR_MODULE_NOT_FOUND，待其自修。
 - **2026-12-26** t12 接线口径：任务执行键为 run_id(uuid)，整数 tasks.id 仅 REST 面；下载终态晚于任务终态（异步队列），事件断言须轮询；迁移 003 的 run_id 唯一性用 CREATE UNIQUE INDEX（SQLite 不允许 ADD COLUMN 带 UNIQUE）。
+- **2026-12-26** t15 回归修复 ✅：RA service.cancel 幂等（已 cancelled 直接成功，done/failed 抛 statusCode=409 → envelope CONFLICT）；RB runner.retry 仅在 failed/cancelled 时调 pipeline.retry（try/catch）且始终 runTask，修「失败任务重试 500 + 卡 queued」；OC-1 register.ts 新增 qs() 查询归一（重复键取首值/空串视同缺省）用于 GET /assets、GET /search，CollectorService.create 数组 keywords 归一为字符串。测试 tests/integration/t15-regressions.test.ts 3 用例（真 fastify.inject）证明三行为；全套 16 文件 85 用例全绿、tsc 零错。
 - **2026-12-26** R1 收尾：pnpm v12.31.0 装于 `C:\Users\Administrator\.pi\bin\pnpm.exe`（团队 PATH 共用）。pnpm12 破坏性变更：不再读 package.json `pnpm` 字段、`onlyBuiltDependencies` 已废弃 → web/pnpm-workspace.yaml 用 `allowBuilds: { esbuild: true }` 审批构建脚本（否则 ERR_PNPM_IGNORED_BUILDS 拦截 install）。
 - **2026-12-26** t7 契约缺口备案：architecture §5 暂无 /downloads 组端点，mock 先行实现 listDownloads/downloadAction(pause|resume|cancel)，联调时需 architect 确认或补入契约。
 - **2026-12-26** t9 QA 口径：E2E 一律真实 GitHub 仓库/素材，禁 mock 冒充；匿名档观测到 IP 级节流与 /rate_limit 计数背离（余额足仍 403），限流用例以任务 failed 可恢复为达标线；D1（POST /tasks 不驱动执行链，gateway/pipeline/sink/SqliteTaskRepo 未接线）为回归前置。

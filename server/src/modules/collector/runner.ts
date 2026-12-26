@@ -58,7 +58,11 @@ export class CollectorRunner {
   retry(intId: number, stage?: 'scanning' | 'downloading' | 'unpacking' | 'classifying' | 'ingesting'): void {
     const rid = this.repo.ensureRunId(intId);
     this.runInt.set(rid, intId);
-    this.pipeline.retry(rid, stage);
+    // collector.retry 已把行置回 queued；仅当记录仍处失败/取消态才需状态机重试边，避免同步抛错阻断重执行
+    const rec = this.repo.get(rid);
+    if (rec && (rec.status === 'failed' || rec.status === 'cancelled')) {
+      try { this.pipeline.retry(rid, stage); } catch { /* 状态机拒绝时仍尝试重跑 */ }
+    }
     void this.pipeline.runTask(rid).catch(() => undefined);
   }
 

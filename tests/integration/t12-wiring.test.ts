@@ -65,15 +65,15 @@ async function waitStatus(id: number, want: string, ms = 5000): Promise<string> 
   }
 }
 
-t('D1：POST /tasks 等价路径 queued→done，下载与入库被驱动', async () => {
+t('D1：POST /tasks 等价路径 queued→done，下载与入库被驱动', { timeout: 10000 }, async () => {
   const id = collector.create({ keywords: 'pixel art' });
   a.equal((db.prepare('SELECT status FROM tasks WHERE id=?').get(id) as { status: string }).status, 'queued');
   runner.start(id);
   a.equal(await waitStatus(id, 'done'), 'done');
   a.ok(downloads.list().length >= 1, '候选清单应交接给下载队列');
-}, 10000);
+});
 
-t('D4：events 表收到管线/下载主题事件', async () => {
+t('D4：events 表收到管线/下载主题事件', { timeout: 12000 }, async () => {
   const t0 = Date.now();
   let kinds: string[] = [];
   for (;;) {
@@ -84,16 +84,16 @@ t('D4：events 表收到管线/下载主题事件', async () => {
   }
   a.ok(kinds.includes('task.state'), `缺 task.state：${kinds.join(',')}`);
   a.ok(kinds.includes('download.done'), `缺 download.done：${kinds.join(',')}`);
-}, 12000);
+});
 
-t('取消语义：cancel 后管线检查点收敛 cancelled', async () => {
+t('取消语义：cancel 后管线检查点收敛 cancelled', { timeout: 10000 }, async () => {
   const id = collector.create({ keywords: 'tileset' });
   runner.start(id);
   collector.cancel(id);
   await waitStatus(id, 'cancelled');
-}, 10000);
+});
 
-t('崩溃恢复：非终态残留不阻断新任务', async () => {
+t('崩溃恢复：非终态残留不阻断新任务', { timeout: 10000 }, async () => {
   const id = collector.create({ keywords: 'crash' });
   db.prepare("UPDATE tasks SET status='scanning' WHERE id=?").run(id); // 模拟崩溃残留
   const recovered = collector.crashRecover();
@@ -101,4 +101,4 @@ t('崩溃恢复：非终态残留不阻断新任务', async () => {
   const id2 = collector.create({ keywords: 'after-crash' });
   runner.start(id2);
   a.equal(await waitStatus(id2, 'done'), 'done');
-}, 10000);
+});

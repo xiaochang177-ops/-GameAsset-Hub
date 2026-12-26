@@ -12,6 +12,13 @@ import { IngestPipeline } from '../modules/library/ingest.js';
 import { FsLibraryStore } from '../modules/library/store.js';
 import { localImport } from '../modules/import/local-import.js';
 
+/** 查询参数归一：重复键取首值、空串视同缺省，避免数组/空值进入服务层拼装。 */
+function qs(q: Record<string, unknown>, key: string): string | undefined {
+  const v = q[key];
+  const s = Array.isArray(v) ? v[0] : v;
+  return typeof s === 'string' && s.length > 0 ? s : undefined;
+}
+
 export interface RouteDeps {
   db: Database.Database; store: FsLibraryStore; collector: CollectorService; search: SearchService;
   license: LicenseService; projects: ProjectService; collections: CollectionService; exporter: ExportService;
@@ -52,8 +59,8 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
   });
 
   api.get('/assets', async (req) => {
-    const q = req.query as Record<string, string>;
-    return d.search.query({ q: q.q, type: q.type, tag: q.tag, license: q.license, repo: q.repo, sort: q.sort as never, limit: q.limit ? Number(q.limit) : undefined });
+    const q = req.query as Record<string, unknown>;
+    return d.search.query({ q: qs(q, 'q'), type: qs(q, 'type'), tag: qs(q, 'tag'), license: qs(q, 'license'), repo: qs(q, 'repo'), sort: qs(q, 'sort') as never, limit: qs(q, 'limit') ? Number(qs(q, 'limit')) : undefined });
   });
   api.get('/assets/:id', async (req, reply) => {
     const a = d.db.prepare('SELECT * FROM assets WHERE id=?').get(num(req, 'id'));
@@ -70,8 +77,8 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
   api.delete('/assets/:id', async (req) => { d.db.prepare('DELETE FROM assets WHERE id=?').run(num(req, 'id')); return { ok: true }; });
 
   api.get('/search', async (req) => {
-    const q = req.query as Record<string, string>;
-    return d.search.query({ q: q.q, type: q.type, tag: q.tag, facets: q.facets ? q.facets.split(',') : undefined, limit: q.limit ? Number(q.limit) : undefined });
+    const q = req.query as Record<string, unknown>;
+    return d.search.query({ q: qs(q, 'q'), type: qs(q, 'type'), tag: qs(q, 'tag'), facets: qs(q, 'facets')?.split(',') , limit: qs(q, 'limit') ? Number(qs(q, 'limit')) : undefined });
   });
 
   api.get('/licenses/review-queue', () => d.license.reviewQueue());
