@@ -65,6 +65,13 @@ HTTP 套件最终 **22/23 PASS**；唯一 FAIL = T16 事件流为空 → 缺陷 
 - **RB ❌（新缺陷）**：对 failed 任务 POST /tasks/:id/retry → 500 INTERNAL_ERROR（runner.retry 的 run_id 映射抛错），且库内状态停 queued 不重新执行（6s 轮询未离开 queued）——重试语义broken。转 data-eng。
 - 观察 OC-1：HTTP 路由关键词采集触发 search 422 Validation Failed（组件级同关键词正常），疑 collector service 查询拼装差异，低优先排查。
 
+### 6.1 二次回归（t16，RA/RB/OC-1 修复后）—— **9/9 PASS**
+
+- **RA ✅**：终态任务 cancel 返 **409 CONFLICT**（不再 500）。
+- **RB ✅**：failed 任务 retry 返 200 且真正离开 queued 重执行。
+- **OC-1 ✅**：关键词采集错误仅余外部配额 403，422 消失。
+- 抽测不回退：D1（scanning 起达终态）、D4（events n=27）、S1 掩码、S2 envelope（404/CONFLICT 均带 code）、search/export 全过。
+
 ## 7. 结论
 
 闭环十环节在真实数据下全部走通（除 D1 阻断路径：任务创建后端点层可用、执行链待 D1 修复回归）；异常流、安全、持久化、重启恢复达标。**QA 判定：有条件通过** —— D1/D4 修复后需回归 T1（队列执行）与 T16（事件流）。t13 回归确认 D1/D4/S1/S2 销项，新增 RA/RB 两项取消·重试语义缺陷待修后二次回归。

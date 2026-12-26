@@ -12,6 +12,7 @@ check('R1 create 201+非 queued 起点', c1.status === 201 && t && t.status !== 
 let term = null;
 for (let i = 0; i < 60; i++) { await sleep(2000); const g = await j(`/tasks/${t.id}`); t = g.body; if (['done', 'failed', 'cancelled'].includes(t.status)) { term = t; break; } }
 check('R1 D1 离开 queued 达终态', !!term && term.status !== 'queued', `final=${term?.status} err=${(term?.error ?? '').slice(0, 80)} progress=${JSON.stringify(term?.progress ?? {}).slice(0, 120)}`);
+check('R1b OC-1 关键词搜索无 422', !/422/.test(term?.error ?? ''), `err=${(term?.error ?? '').slice(0, 100)}`);
 
 // R2 D4：事件流非空
 const ev = await j('/events?limit=50');
