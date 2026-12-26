@@ -2,10 +2,10 @@
 // Accept + X-GitHub-Api-Version 头、Bearer token 可选、ETag 条件请求（304 不计限流）、
 // Link next 分页由调用方驱动、403/429 Retry-After 退避经 RateGate、搜索资源独立计频。
 
-import type { GithubGateway, ReadmeFile, SearchPage } from '../../src/core/ports/github-gateway.ts';
-import type { RepoSummary, TreeEntry } from '../../src/core/types.ts';
-import type { RateGate, RateResource } from '../../src/modules/collector/rate-limiter.ts';
-import { computeBackoff } from '../../src/modules/collector/rate-limiter.ts';
+import type { GithubGateway, ReadmeFile, SearchPage } from '../../src/core/ports/github-gateway.js';
+import type { RepoSummary, TreeEntry } from '../../src/core/types.js';
+import type { RateGate, RateResource } from '../../src/modules/collector/rate-limiter.js';
+import { computeBackoff } from '../../src/modules/collector/rate-limiter.js';
 
 export interface HttpGithubGatewayOptions {
   token?: string | null;

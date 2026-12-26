@@ -25,8 +25,8 @@ export class DownloadsService {
   private lastBytes = new Map<number, { bytes: number; at: number }>();
   private finishedAt = new Map<number, string>();
 
-  constructor(cacheDir: string, bus?: EventBus, concurrency?: number) {
-    this.queue = new DownloadQueue({ cacheDir, concurrency });
+  constructor(cacheDir: string, bus?: EventBus, concurrency?: number, fetcher?: (url: string, destTmp: string, onProgress?: (bytes: number) => void) => Promise<void>) {
+    this.queue = new DownloadQueue({ cacheDir, concurrency, ...(fetcher ? { fetcher } : {}) });
     this.queue.on('progress', (e: { itemId?: number; bytesDone?: number }) => {
       if (e.itemId !== undefined && e.bytesDone !== undefined) this.lastBytes.set(e.itemId, { bytes: e.bytesDone, at: Date.now() });
     });

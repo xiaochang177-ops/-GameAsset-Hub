@@ -37,7 +37,7 @@ export class CollectorService {
     this.bus.emit({ kind: 'task_state', payload: { taskId: id, from: t.status, to } });
   }
 
-  cancel(id: number): void { this.transition(id, 'cancelled'); }
+  cancel(id: number): void { this.db.prepare('UPDATE tasks SET cancel_requested=1 WHERE id=?').run(id); this.transition(id, 'cancelled'); }
   retry(id: number, stage?: string): void { this.transition(id, 'queued', { stage }); }
 
   /** 启动时崩溃恢复（架构 §2.1）。 */
