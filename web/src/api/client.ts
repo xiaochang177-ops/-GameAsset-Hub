@@ -32,7 +32,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     }
     return (res.status === 204 ? null : await res.json()) as T;
   }
-  return mockHandle({ method, path, body }) as Promise<T>;
+  return mockHandle({ method, path: `/api/v1${path}`, body }) as Promise<T>;
 }
 
 const qs = (params: Record<string, string | number | boolean | null | undefined>) => {

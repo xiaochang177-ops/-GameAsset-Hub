@@ -19,32 +19,32 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <section className="hero">
+      <section className="gh-hero">
         <h1>游戏资产工坊</h1>
         <p>本地部署 · GitHub 为核心来源的资产自动搜集、分类、检索、预览与管理。当前为契约 Mock 数据，联调后切换真实后端。</p>
       </section>
 
-      <section className="statgrid">
+      <section className="gh-statgrid">
         {!stats ? <Skeleton rows={1} /> : (
           <>
-            <div className="stat"><b>{stats.assetCount}</b><span>入库资产</span></div>
-            <div className="stat"><b>{stats.packCount}</b><span>资产包</span></div>
-            <div className="stat"><b>{stats.projectCount}</b><span>游戏项目</span></div>
-            <div className="stat"><b>{stats.downloadsActive}</b><span>进行中下载</span></div>
-            <div className="stat"><b>{fmtBytes(stats.diskUsedBytes)}</b><span>磁盘占用 / {fmtBytes(stats.maxBytes)}</span></div>
-            <div className="stat"><b>{stats.licenseApprovedPct}%</b><span>授权已确认率</span></div>
+            <div className="statcard"><b>{stats.assetCount}</b><span>入库资产</span></div>
+            <div className="statcard"><b>{stats.packCount}</b><span>资产包</span></div>
+            <div className="statcard"><b>{stats.projectCount}</b><span>游戏项目</span></div>
+            <div className="statcard"><b>{stats.downloadsActive}</b><span>进行中下载</span></div>
+            <div className="statcard"><b>{fmtBytes(stats.diskUsedBytes)}</b><span>磁盘占用 / {fmtBytes(stats.maxBytes)}</span></div>
+            <div className="statcard"><b>{stats.licenseApprovedPct}%</b><span>授权已确认率</span></div>
           </>
         )}
       </section>
 
-      <div className="dash-cols">
-        <section className="panel">
-          <div className="rowhead"><h2>最近采集任务</h2><Link className="gh-btn ghost sm" to="/tasks">全部任务</Link></div>
+      <div className="gh-dash-cols">
+        <section className="gh-panel">
+          <div className="gh-rowhead"><h2>最近采集任务</h2><Link className="gh-btn ghost sm" to="/tasks">全部任务</Link></div>
           {!tasks ? <Skeleton rows={2} /> : tasks.length === 0 ? <EmptyState text="暂无采集任务" hint="到「在线发现」发起第一个采集" /> : (
             tasks.map((t) => (
-              <div key={t.id} className="taskcard">
-                <div className="taskcard-head">
-                  <span className={`statuspill ${t.status}`}>{t.status}</span>
+              <div key={t.id} className="gh-taskcard">
+                <div className="head">
+                  <span className={`gh-statuspill ${t.status}`}>{t.status}</span>
                   <span className="muted">#{t.id} · {t.params.keywords ?? t.params.topics?.join("、") ?? t.params.repos?.join("、")}</span>
                 </div>
                 {t.progress && t.status !== "done" && t.status !== "failed" && t.status !== "cancelled" ? (
@@ -56,8 +56,8 @@ export default function DashboardPage() {
           )}
         </section>
 
-        <section className="panel">
-          <div className="rowhead"><h2>系统事件</h2><Link className="gh-btn ghost sm" to="/stats">数据统计</Link></div>
+        <section className="gh-panel">
+          <div className="gh-rowhead"><h2>系统事件</h2><Link className="gh-btn ghost sm" to="/stats">数据统计</Link></div>
           {events.length === 0 ? <EmptyState text="暂无事件" /> : events.map((e) => (
             <div key={e.id} className="eventrow"><code>{e.kind}</code><span className="muted">{new Date(e.createdAt).toLocaleString("zh-CN")}</span></div>
           ))}

@@ -35,30 +35,30 @@ export default function App() {
   const [q, setQ] = useState("");
   const live = apiMode() === "live";
   return (
-    <div className="shell">
-      <aside className="nav-rail">
-        <div className="logo" title="GameAsset Hub">GA<span>Hub</span></div>
-        <nav aria-label="主导航">
+    <div className="gh-app">
+      <aside className="gh-nav">
+        <div className="gh-logo" title="GameAsset Hub">GA<span>Hub</span></div>
+        <nav className="gh-navlist" aria-label="主导航">
           {NAVS.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `navitem${isActive ? " active" : ""}`} title={n.label}>
+            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `gh-navitem${isActive ? " active" : ""}`} title={n.label}>
               <n.icon />
-              <span className="navlabel">{n.label}</span>
+              <span className="nav-label">{n.label}</span>
             </NavLink>
           ))}
         </nav>
-        <div className="rail-foot">
+        <div className="gh-navfoot">
           <span className={`apibadge ${live ? "ok" : "mock"}`} data-tip={live ? "已连接后端 /api/v1" : "契约 Mock 模式（联调后切换）"}>{live ? "API" : "MOCK"}</span>
         </div>
       </aside>
-      <header className="topbar">
-        <form className="searchbox" onSubmit={(e) => { e.preventDefault(); if (q.trim()) nav(`/assets?q=${encodeURIComponent(q.trim())}`); }}>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜索资产：名称 / 标签 / SHA256…" aria-label="全局搜索" />
+      <header className="gh-topbar">
+        <form className="gh-searchbox" onSubmit={(e) => { e.preventDefault(); if (q.trim()) nav(`/assets?q=${encodeURIComponent(q.trim())}`); }}>
+          <input className="gh-searchinput" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜索资产：名称 / 标签 / SHA256…" aria-label="全局搜索" />
         </form>
-        <button className="iconbtn" onClick={toggle} aria-label="切换深浅主题" data-tip={theme === "dark" ? "切换到浅色" : "切换到深色"}>
+        <button className="gh-iconbtn" onClick={toggle} aria-label="切换深浅主题" data-tip={theme === "dark" ? "切换到浅色" : "切换到深色"}>
           {theme === "dark" ? <IconSun /> : <IconMoon />}
         </button>
       </header>
-      <main className="content">
+      <main className="gh-main">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/discover" element={<DiscoverPage />} />

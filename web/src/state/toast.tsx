@@ -25,9 +25,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={{ push }}>
       {children}
-      <div className="toasts" role="status">
+      <div className="gh-toasts" role="status">
         {items.map((t) => (
-          <div key={t.id} className={`toast toast-${t.kind}`}>
+          <div key={t.id} className={`gh-toast gh-toast-${t.kind === "ok" ? "success" : t.kind}`}>
             {t.msg}
           </div>
         ))}

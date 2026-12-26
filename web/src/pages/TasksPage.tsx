@@ -10,7 +10,7 @@ const ACTIVE = new Set(["queued", "scanning", "downloading", "unpacking", "class
 function Stepper({ t }: { t: CollectTask }) {
   const idx = t.progress ? TASK_STAGES.indexOf(t.progress.stage) : t.status === "done" ? TASK_STAGES.length : -1;
   return (
-    <div className="stepper">
+    <div className="gh-stepper">
       {TASK_STAGES.map((s, i) => (
         <span key={s} className={`dot${i < idx || t.status === "done" ? " done" : ""}${i === idx && ACTIVE.has(t.status) ? " pulse" : ""}`} title={s} />
       ))}
@@ -40,18 +40,18 @@ export default function TasksPage() {
 
   return (
     <div>
-      <div className="rowhead"><h1>采集任务管理</h1></div>
-      <section className="panel">
-        <div className="rowhead"><h2>发起新采集</h2></div>
+      <div className="gh-rowhead"><h1>采集任务管理</h1></div>
+      <section className="gh-panel">
+        <div className="gh-rowhead"><h2>发起新采集</h2></div>
         <div className="formrow">
           <input value={kw} onChange={(e) => setKw(e.target.value)} placeholder="关键词（如 tileset / pixel character）" onKeyDown={(e) => e.key === "Enter" && create()} />
           <button className="gh-btn primary" onClick={create}>创建任务</button>
         </div>
       </section>
       {!tasks ? <Skeleton rows={4} /> : tasks.length === 0 ? <EmptyState text="暂无任务" /> : tasks.map((t) => (
-        <section key={t.id} className="panel taskcard">
-          <div className="taskcard-head">
-            <span className={`statuspill ${t.status}`}>{t.status}</span>
+        <section key={t.id} className="gh-panel gh-taskcard">
+          <div className="head">
+            <span className={`gh-statuspill ${t.status}`}>{t.status}</span>
             <b>#{t.id}</b>
             <span className="muted">{t.params.keywords ?? t.params.topics?.join("、") ?? t.params.repos?.join("、")}</span>
             <Stepper t={t} />
@@ -60,7 +60,7 @@ export default function TasksPage() {
             <>
               <Progress value={t.progress.total ? (t.progress.done / t.progress.total) * 100 : 0} label={`${t.progress.done}/${t.progress.total} · 去重命中 ${t.progress.dedupHits} · 已入库 ${t.progress.ingested}`} />
               {t.progress.quotaRemaining !== null ? <div className="muted">GitHub 配额剩余：{t.progress.quotaRemaining}</div> : null}
-              {t.progress.backoffUntil ? <div className="backoff">限流退避至 {new Date(t.progress.backoffUntil).toLocaleTimeString("zh-CN")}</div> : null}
+              {t.progress.backoffUntil ? <div className="gh-backoff">限流退避至 {new Date(t.progress.backoffUntil).toLocaleTimeString("zh-CN")}</div> : null}
             </>
           ) : null}
           {t.error ? <div className="err-text">失败于 {t.stage}：{t.error}</div> : null}

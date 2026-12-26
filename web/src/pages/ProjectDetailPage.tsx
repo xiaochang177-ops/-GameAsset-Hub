@@ -28,7 +28,7 @@ export default function ProjectDetailPage() {
     <div>
       {!p ? null : (
         <>
-          <div className="rowhead">
+          <div className="gh-rowhead">
             <h1>{p.name}</h1>
             <div className="btnrow">
               <button className="gh-btn primary sm" onClick={() => { setSelIds(new Set()); api.listAssets().then((r) => setPick(r.items)).catch(() => setPick([])); }}>添加资产</button>
@@ -37,14 +37,14 @@ export default function ProjectDetailPage() {
           </div>
           <p className="muted">{p.description ?? "（无描述）"}{p.engine ? ` · 引擎：${p.engine}` : ""}</p>
           <div className="proj-riskline">
-            许可风险：<span className="chip ok">{p.licenseRisk.by} 已声明</span>{" "}
-            {p.licenseRisk.undoc > 0 ? <span className="chip undoc">{p.licenseRisk.undoc} 未声明</span> : null}
+            许可风险：<span className="gh-chip ok">{p.licenseRisk.by} 已声明</span>{" "}
+            {p.licenseRisk.undoc > 0 ? <span className="gh-chip undoc">{p.licenseRisk.undoc} 未声明</span> : null}
           </div>
-          <div className="collage2x2 wide">
+          <div className="gh-collage2x2 wide">
             {p.items.map((a) => (
               <div key={a.id} className="collage-item">
                 <Link to={`/assets/${a.id}`}><img src={a.preview.url} alt={a.name} /></Link>
-                <button className="iconbtn remove" title="移出项目" onClick={() => removeItem(a.id)}>✕</button>
+                <button className="gh-iconbtn remove" title="移出项目" onClick={() => removeItem(a.id)}>✕</button>
               </div>
             ))}
             {p.items.length === 0 ? <p className="muted">项目为空，点「添加资产」归组素材。</p> : null}
@@ -53,7 +53,7 @@ export default function ProjectDetailPage() {
       )}
       {pick ? (
         <Modal title={`选择要加入的资产（已选 ${selIds.size}）`} onClose={() => setPick(null)} wide>
-          <div className="pickgrid">
+          <div className="cardgrid">
             {pick.map((a) => (
               <label key={a.id} className="pickitem">
                 <input type="checkbox" checked={selIds.has(a.id)} onChange={(e) => setSelIds((s) => { const n = new Set(s); if (e.target.checked) n.add(a.id); else n.delete(a.id); return n; })} />

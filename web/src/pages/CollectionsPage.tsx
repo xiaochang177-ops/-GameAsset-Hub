@@ -20,17 +20,17 @@ export default function CollectionsPage() {
 
   return (
     <div>
-      <div className="rowhead"><h1>收藏与集合</h1></div>
-      <section className="panel">
+      <div className="gh-rowhead"><h1>收藏与集合</h1></div>
+      <section className="gh-panel">
         <div className="formrow">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="新集合名称" onKeyDown={(e) => e.key === "Enter" && create()} />
           <button className="gh-btn primary" onClick={create}>新建集合</button>
         </div>
       </section>
       {!items ? <Skeleton rows={3} /> : items.length === 0 ? <EmptyState text="还没有集合" hint="在资产库批量模式下可一键加入收藏" /> : (
-        <div className="collgrid">
+        <div className="cardgrid">
           {items.map((c) => (
-            <div key={c.id} className="projectcard static">
+            <div key={c.id} className="gh-projectcard static">
               <b>{c.name}</b>
               <span className="muted">{c.itemCount} 项资产</span>
               <Link className="gh-btn ghost sm" to={`/assets?coll=${c.id}`}>查看资产</Link>

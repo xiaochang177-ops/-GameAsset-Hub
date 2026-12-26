@@ -48,23 +48,23 @@ export default function LibraryPage() {
   const items = page?.items ?? [];
 
   return (
-    <div className="liblayout">
-      <aside className="filterrail">
+    <div className="gh-liblayout">
+      <aside className="gh-filterrail">
         <h3>类型</h3>
-        <div className="chiprow">{TYPES.map((t) => <button key={t.v} className={`chip${(type === t.v) ? " on" : ""}`} onClick={() => { setType(t.v); setCursors([null]); }}>{t.label}</button>)}</div>
+        <div className="chiprow">{TYPES.map((t) => <button key={t.v} className={`gh-chip${(type === t.v) ? " on" : ""}`} onClick={() => { setType(t.v); setCursors([null]); }}>{t.label}</button>)}</div>
         <h3>许可</h3>
-        <div className="chiprow">{LIC.map((l) => <button key={l.v} className={`chip${(lic === l.v) ? " on" : ""}`} onClick={() => { setLic(l.v); setCursors([null]); }}>{l.label}</button>)}</div>
+        <div className="chiprow">{LIC.map((l) => <button key={l.v} className={`gh-chip${(lic === l.v) ? " on" : ""}`} onClick={() => { setLic(l.v); setCursors([null]); }}>{l.label}</button>)}</div>
         <h3>排序</h3>
         <Seg value={sort} options={[{ v: "newest", label: "最新" }, { v: "name", label: "名称" }, { v: "size", label: "大小" }]} onChange={(v) => { setSort(v); setCursors([null]); }} />
         {q ? <p className="muted">搜索词：{q}（由全局搜索带入）</p> : null}
       </aside>
 
       <section>
-        <div className="toolbar">
+        <div className="gh-toolbar">
           <Seg value={view} options={[{ v: "grid", label: "网格" }, { v: "list", label: "列表" }]} onChange={setView} />
           <label className="switch"><input type="checkbox" checked={batch} onChange={(e) => { setBatch(e.target.checked); if (!e.target.checked) setSel(new Set()); }} /><i />批量模式</label>
           {batch && sel.size > 0 ? (
-            <span className="batchbar">
+            <span className="gh-batchbar">
               已选 {sel.size} 项
               <button className="gh-btn ghost sm" onClick={() => setCollOpen(true)}>加入收藏</button>
               <button className="gh-btn ghost sm" onClick={() => exportSel("csv")}>导出 CSV</button>
@@ -74,20 +74,20 @@ export default function LibraryPage() {
         </div>
 
         {!page ? <Skeleton rows={6} /> : items.length === 0 ? <EmptyState text="没有符合条件的资产" hint="调整筛选或先去「在线发现」采集" /> : view === "grid" ? (
-          <div className="assetgrid">
+          <div className="gh-assetgrid">
             {items.map((a) => (
-              <article key={a.id} className={`assetcard${sel.has(a.id) ? " selected" : ""}`}>
+              <article key={a.id} className={`gh-assetcard${sel.has(a.id) ? " selected" : ""}`}>
                 <Link to={`/assets/${a.id}`}><img src={a.preview.url} alt={a.name} loading="lazy" /></Link>
-                {batch ? <span className="checkwrap"><input type="checkbox" checked={sel.has(a.id)} onChange={() => toggleSel(a.id)} aria-label={`选择 ${a.name}`} /></span> : null}
+                {batch ? <span className="gh-checkwrap"><input type="checkbox" checked={sel.has(a.id)} onChange={() => toggleSel(a.id)} aria-label={`选择 ${a.name}`} /></span> : null}
                 <button className={`hoverbtn star${a.starred ? " on" : ""}`} title="收藏" onClick={() => api.patchAsset(a.id, { starred: !a.starred }).then(() => load())}><IconStar size={14} /></button>
                 <div className="assetmeta"><b>{a.name}</b><span className="muted">{a.type} · {(a.bytes / 1024).toFixed(0)}KB</span></div>
               </article>
             ))}
           </div>
         ) : (
-          <div className="listrows">
+          <div className="gh-listview">
             {items.map((a) => (
-              <div key={a.id} className={`listrow${sel.has(a.id) ? " selected" : ""}`}>
+              <div key={a.id} className={`gh-listrow${sel.has(a.id) ? " selected" : ""}`}>
                 {batch ? <input type="checkbox" checked={sel.has(a.id)} onChange={() => toggleSel(a.id)} aria-label={`选择 ${a.name}`} /> : null}
                 <img src={a.preview.url} alt="" />
                 <Link to={`/assets/${a.id}`}>{a.name}</Link>

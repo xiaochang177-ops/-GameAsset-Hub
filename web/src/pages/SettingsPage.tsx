@@ -22,8 +22,8 @@ export default function SettingsPage() {
 
   return (
     <div className="settings">
-      <div className="rowhead"><h1>系统设置</h1></div>
-      <section className="panel setgrid">
+      <div className="gh-rowhead"><h1>系统设置</h1></div>
+      <section className="gh-panel setgrid">
         <label>存储上限（maxBytes）
           <input type="number" min={1} value={Math.round(s.maxBytes / (1 << 30))} onChange={(e) => set("maxBytes", Math.max(1, Number(e.target.value)) * (1 << 30))} />
           <span className="muted">当前 {fmtGB(s.maxBytes)}，超限触发 LRU 清理（派生物先清、项目引用豁免）</span>
@@ -42,13 +42,13 @@ export default function SettingsPage() {
           <input value={s.libraryRoot} onChange={(e) => set("libraryRoot", e.target.value)} />
         </label>
       </section>
-      <section className="panel">
-        <div className="rowhead"><h2>API 模式</h2></div>
+      <section className="gh-panel">
+        <div className="gh-rowhead"><h2>API 模式</h2></div>
         <p className="muted">当前：<b>{mode === "live" ? "真实后端 /api/v1" : "契约 Mock"}</b>。联调阶段切到真实后端。</p>
         <button className="gh-btn sm" onClick={() => { setApiMode(mode === "live" ? "mock" : "live"); toast.push("已切换，刷新后生效", "info"); }}>切换到{mode === "live" ? " Mock" : "真实后端"}</button>
         <button className="gh-btn ghost sm" style={{ marginLeft: 8 }} onClick={() => api.backup().then((r) => toast.push(`备份完成：${r.file}`, "ok"))}>立即备份数据库</button>
       </section>
-      {dirty ? <div className="unsaved-bar">有未保存的更改 <button className="gh-btn primary sm" onClick={save}>保存</button></div> : null}
+      {dirty ? <div className="gh-unsaved-bar">有未保存的更改 <button className="gh-btn primary sm" onClick={save}>保存</button></div> : null}
     </div>
   );
 }

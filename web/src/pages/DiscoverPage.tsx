@@ -35,21 +35,21 @@ export default function DiscoverPage() {
 
   return (
     <div>
-      <div className="rowhead">
+      <div className="gh-rowhead">
         <h1>在线发现</h1>
-        <form className="searchbox" onSubmit={(e) => { e.preventDefault(); setCursorStack([null]); }}>
+        <form className="gh-searchbox" onSubmit={(e) => { e.preventDefault(); setCursorStack([null]); }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="关键词搜索 GitHub 仓库…" aria-label="仓库搜索" />
         </form>
       </div>
       {!items ? <Skeleton rows={5} /> : items.length === 0 ? <EmptyState text="没有匹配的仓库" hint="换个关键词试试，例如 pixel-art / tileset" /> : (
-        <div className="repogrid">
+        <div className="cardgrid">
           {items.map((r) => (
-            <article key={r.fullName} className="repocard">
+            <article key={r.fullName} className="gh-repocard">
               <h3>{r.fullName}</h3>
               <p className="muted">{r.description || "（无描述）"}</p>
               <div className="topicrow">
-                {r.licenseSpdx ? <span className="chip ok">{r.licenseSpdx}</span> : <span className="chip undoc">未声明许可</span>}
-                {r.topics.slice(0, 3).map((t) => <span key={t} className="topicchip">{t}</span>)}
+                {r.licenseSpdx ? <span className="gh-chip ok">{r.licenseSpdx}</span> : <span className="gh-chip undoc">未声明许可</span>}
+                {r.topics.slice(0, 3).map((t) => <span key={t} className="gh-topicchip">{t}</span>)}
               </div>
               <div className="repocard-foot">
                 <span className="muted">★ {r.stars} · 更新 {r.updatedAt.slice(0, 10)}</span>
@@ -59,7 +59,7 @@ export default function DiscoverPage() {
           ))}
         </div>
       )}
-      <div className="pager">
+      <div className="gh-pager">
         <button className="gh-btn ghost sm" disabled={cursorStack.length === 1} onClick={() => setCursorStack((s) => s.slice(0, -1))}>← 上一页</button>
         <button className="gh-btn ghost sm" disabled={!nextCursor} onClick={() => setCursorStack((s) => [...s, nextCursor])}>下一页 →</button>
       </div>

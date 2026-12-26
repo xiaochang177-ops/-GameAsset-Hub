@@ -25,18 +25,18 @@ export default function ReviewPage() {
 
   return (
     <div>
-      <div className="rowhead">
+      <div className="gh-rowhead">
         <h1>授权审核中心</h1>
         <Seg value={view} options={[{ v: "list", label: "逐条审核" }, { v: "group", label: "按许可分组" }]} onChange={setView} />
       </div>
       {!items ? <Skeleton rows={5} /> : items.length === 0 ? <EmptyState text="审核队列已清空" hint="新采集到未声明/需署名的资产会进入这里" /> : view === "list" ? (
         items.map((it) => (
-          <section key={it.licenseId} className="panel reviewrow">
+          <section key={it.licenseId} className="gh-panel gh-reviewrow">
             <img src={it.thumbUrl} alt="" className="reviewthumb" />
             <div className="reviewbody">
               <b><Link to={`/assets/${it.assetId}`}>{it.assetName}</Link></b>
-              <span className={`chip ${it.reason === "undoc" ? "undoc" : it.reason === "conflict" ? "risk" : "info"}`}>{REASON_ZH[it.reason]}</span>
-              {it.currentSpdx ? <span className="chip">{it.currentSpdx}</span> : null}
+              <span className={`gh-chip ${it.reason === "undoc" ? "undoc" : it.reason === "conflict" ? "risk" : "info"}`}>{REASON_ZH[it.reason]}</span>
+              {it.currentSpdx ? <span className="gh-chip">{it.currentSpdx}</span> : null}
               <pre className="lic-excerpt small">{it.evidence}</pre>
             </div>
             <div className="reviewacts">
@@ -51,8 +51,8 @@ export default function ReviewPage() {
         ))
       ) : (
         [...groups.entries()].map(([k, list]) => (
-          <section key={k} className="panel">
-            <div className="rowhead"><h2>{k} · {list.length} 项</h2></div>
+          <section key={k} className="gh-panel">
+            <div className="gh-rowhead"><h2>{k} · {list.length} 项</h2></div>
             {list.map((it) => (
               <div key={it.licenseId} className="eventrow">
                 <Link to={`/assets/${it.assetId}`}>{it.assetName}</Link>
