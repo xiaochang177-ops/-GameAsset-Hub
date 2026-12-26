@@ -5,7 +5,7 @@
 
 ## 当前阶段
 
-**PRD ✅ 已完成**（t2，pm，2026-12-26）→ 下一阶段：Design。
+**Design ✅ 已完成**（t3，architect，2026-12-26）→ 下一阶段：TDD/WBS。
 
 ## 阶段进度
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | Feasibility | ✅ 完成 | [docs/research/feasibility.md](research/feasibility.md)；Git 仓库已初始化 |
 | PRD | ✅ 完成 | [docs/PRD.md](PRD.md)：FR-6.1~6.11、验收标准、v1 闭环与非目标、后续版本 |
-| Design | ⏳ | — |
+| Design | ✅ 完成 | [docs/architecture.md](architecture.md)：技术栈定稿、进程模型/一键启动、六模块边界、Schema(含 FTS5)、REST 契约、目录结构、AI 插件接口、备份恢复、存储策略 |
 | TDD/WBS | ⏳ | — |
 | Implementation | ⏳ | — |
 | QA / UAT / Release | ⏳ | — |
@@ -25,6 +25,9 @@
 - **2026-12-26** v1 范围冻结：闭环十环节（发现→分析→授权→下载→去重→入库→预览→搜索筛选→加入项目→导出），来源仅 GitHub；非目标见 PRD §5。
 - **2026-12-26** 硬约束入档：本地优先/中文UI/Windows/零付费服务/版权证据强制；实施首步装 pnpm（R1）；Token 可配采集（R2）；库容量上限+LRU 清理（R3，默认建议 40GB 待确认）。
 - **2026-12-26** PRD 的 6.1–6.11 章节映射为重建口径（任务书未落盘）；若正式编号有出入按 FR 标题语义一次性重编号（PRD OQ-1）。
+- **2026-12-26** captain 决定：**OQ-2 磁盘容量上限采纳默认 40GB**（settings.maxBytes 可配置，超限触发 LRU 清理并写事件流留痕；派生物先清、项目引用者豁免）→ 已落入 architecture.md §9。
+- **2026-12-26** captain 决定：**OQ-1 编号映射维持现状，不再重编号**（FR-6.x ↔ 任务书 6.1–6.11 沿用 PRD §0 重建口径）→ 已落入 architecture.md 头部说明与 §9。
+- **2026-12-26** Design 定稿：单体 Fastify+React/Vite+better-sqlite3(FTS5 trigram)+sharp+FFmpeg+model-viewer；单进程+worker_threads/子进程做重活；内容寻址库 data/library/<sha前2>/<sha>；API /api/v1 以 TypeBox schema 为契约源；备份=db 在线 backup+可选 library 复制；AI 打标仅留 AiProvider 端口（v1 NullProvider）。详见 docs/architecture.md。
 
 ## 环境快照（2026-12-26 实测）
 
