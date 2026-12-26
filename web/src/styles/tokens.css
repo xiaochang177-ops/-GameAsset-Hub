@@ -1,0 +1,74 @@
+/* GameAsset Hub 主题 Token — ui-spec.md §6 双套变量；组件只引用 var(--gh-*) */
+
+:root,
+[data-theme='dark'] {
+  --gh-bg: #0b0e14;
+  --gh-surface: #151a24;
+  --gh-card: #1a2029;
+  --gh-sunken: #080a0f;
+  --gh-border: rgba(255, 255, 255, 0.07);
+  --gh-accent: #7c5cff;
+  --gh-accent-hover: #8f70ff;
+  --gh-accent-text: #b9a6ff;
+  --gh-success: #34d399;
+  --gh-info: #38bdf8;
+  --gh-warn: #fbbf24;
+  --gh-danger: #f87171;
+  --gh-text-1: #e8ebf2;
+  --gh-text-2: #a6aebc;
+  --gh-text-3: #6e7683;
+  --gh-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --gh-scrim: rgba(4, 6, 10, 0.6);
+  --gh-hero-a: #1b1f3a;
+  --gh-hero-b: #2a1e4d;
+}
+
+[data-theme='light'] {
+  --gh-bg: #f4f5f9;
+  --gh-surface: #ffffff;
+  --gh-card: #ffffff;
+  --gh-sunken: #eceef4;
+  --gh-border: rgba(15, 23, 42, 0.1);
+  --gh-accent: #7c5cff;
+  --gh-accent-hover: #6d4ae0;
+  --gh-accent-text: #5b3fd6;
+  --gh-success: #0e9f6e;
+  --gh-info: #0284c7;
+  --gh-warn: #b45309;
+  --gh-danger: #dc2626;
+  --gh-text-1: #171c26;
+  --gh-text-2: #4b5563;
+  --gh-text-3: #8a919e;
+  --gh-shadow: 0 4px 16px rgba(16, 24, 40, 0.1);
+  --gh-scrim: rgba(15, 23, 42, 0.35);
+  --gh-hero-a: #e4e0fb;
+  --gh-hero-b: #f3e8ff;
+}
+
+:root {
+  --gh-font-ui: 'Segoe UI Variable', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+  --gh-font-mono: Consolas, 'JetBrains Mono', monospace;
+  --gh-fs-caption: 12px;
+  --gh-fs-body: 13px;
+  --gh-fs-sub: 14px;
+  --gh-fs-title: 16px;
+  --gh-fs-h2: 20px;
+  --gh-fs-display: 28px;
+  --gh-sp-1: 4px;
+  --gh-sp-2: 8px;
+  --gh-sp-3: 12px;
+  --gh-sp-4: 16px;
+  --gh-sp-5: 20px;
+  --gh-sp-6: 24px;
+  --gh-sp-8: 32px;
+  --gh-sp-12: 48px;
+  --gh-rad-chip: 6px;
+  --gh-rad-ctl: 8px;
+  --gh-rad-card: 12px;
+  --gh-rad-panel: 14px;
+  --gh-z-batch: 40;
+  --gh-z-overlay: 60;
+  --gh-z-toast: 80;
+  --gh-z-tooltip: 90;
+  --gh-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}

@@ -5,7 +5,7 @@
 
 ## 当前阶段
 
-**Design ✅ 已完成**（t3，architect，2026-12-26）→ 下一阶段：TDD/WBS。
+**Implementation 🔶 进行中**：后端核心 t5 ✅、采集管线 t6 ✅、Web 前端 t7 ✅（契约 mock 并行开发完成）→ 下一步：前后端联调 + QA。
 
 ## 阶段进度
 
@@ -15,7 +15,7 @@
 | PRD | ✅ 完成 | [docs/PRD.md](PRD.md)：FR-6.1~6.11、验收标准、v1 闭环与非目标、后续版本 |
 | Design | ✅ 完成 | [docs/architecture.md](architecture.md)：技术栈定稿、进程模型/一键启动、六模块边界、Schema(含 FTS5)、REST 契约、目录结构、AI 插件接口、备份恢复、存储策略；[docs/ui-spec.md](ui-spec.md)：九大功能区布局、网格+列表双视图、深浅色 Token、精灵图查看器、批量模式（t4） |
 | TDD/WBS | ⏳ | — |
-| Implementation | 🔶 进行中 | t5 后端核心 ✅：server/src（core 状态机/事件总线/日志/安全路径 + modules collector/downloads/library(ingest·LRU)/search/license/projects·collections/export/import/ai-plug/settings/backup + routes /api/v1 全契约 + index 引导）；adapters/sqlite（迁移器+001_init.sql 全 DDL 含 FTS5 trigram 与触发器）；tests 6 文件 24 用例全绿；服务冒烟启动通过（health/stats）。**t6 采集管线 ✅**：modules/collector（keywords 中英关键词库8类+话题、rate-limiter 双档配额/指数退避±25%抖动/Retry-After、analyzer 清单/大文件标记/预览图/活跃度、license-detector SPDX+README声明+子目录授权+代码证≠资产证隔离、pipeline 发现→分析→分批交接/增量seen游标/取消检查点/崩溃恢复、scheduler 定时）、adapters/github HttpGithubGateway（ETag缓存/Link分页/限流头喂门/可选token提速/code search降级）、tests/collector 6文件40用例全绿（node --test，稳定复跑×2） |
+| Implementation | 🔶 进行中 | t5 后端核心 ✅：server/src（core 状态机/事件总线/日志/安全路径 + modules collector/downloads/library(ingest·LRU)/search/license/projects·collections/export/import/ai-plug/settings/backup + routes /api/v1 全契约 + index 引导）；adapters/sqlite（迁移器+001_init.sql 全 DDL 含 FTS5 trigram 与触发器）；tests 6 文件 24 用例全绿；服务冒烟启动通过（health/stats）。**t6 采集管线 ✅**：modules/collector（keywords 中英关键词库8类+话题、rate-limiter 双档配额/指数退避±25%抖动/Retry-After、analyzer 清单/大文件标记/预览图/活跃度、license-detector SPDX+README声明+子目录授权+代码证≠资产证隔离、pipeline 发现→分析→分批交接/增量seen游标/取消检查点/崩溃恢复、scheduler 定时）、adapters/github HttpGithubGateway（ETag缓存/Link分页/限流头喂门/可选token提速/code search降级）、tests/collector 6文件40用例全绿（node --test，稳定复跑×2）。**t7 Web前端 ✅**：web/（Vite6+React18+TS strict+react-router6）仪表盘/在线发现/资产库(网格+列表+批量+导出)/资产详情(图片缩放·透明底/精灵图切片播放器fps调速/音频试听波形/视频海报/model3d占位)/下载中心(暂停续传取消·降级大文件标记)/采集任务(阶段步进器·配额退避·取消重试)/游戏项目(增删资产·许可风险)/收藏集合/授权审核(逐条+分组两视图)/数据统计(容量环·30日趋势·许可分布·事件流)/系统设置(容量并发端口Token·未保存条)；深浅主题 Token 化；默认契约 mock（api/client.ts 一键切 live /api/v1，vite proxy :3210）；tsc --noEmit 零错、vite build 通过、preview 冒烟 HTTP 200 |
 | QA / UAT / Release | ⏳ | — |
 
 ## 关键决策（持续追加）
@@ -36,6 +36,8 @@
 - **2026-12-26** t6 并发合并口径：state-machine.ts 与 events.ts 被并行贡献覆盖后按「双 API 并留」合并（状态机补 scanning→classifying 边与 RETRYABLE_STAGES/isTerminal/recoverCrashed；EventBus 同时支持 on(fn)/on(topic,fn) 与 emit(event)/emit(topic,payload)），避免互踩。
 - **2026-12-26** computeBackoff 修正：cap 在抖动之后生效（硬上界），此前抖动可越 cap 25%。
 - **2026-12-26** t6 测试运行器偏离架构：用 node --test + Node 类型剥离（零依赖，环境无 vitest CLI 入口时最稳）；.ts 直导需扩展名、禁 enum/namespace/参数属性。根级 tests/*.test.ts（队友 WIP）以 .js 扩展导入报 ERR_MODULE_NOT_FOUND，待其自修。
+- **2026-12-26** R1 收尾：pnpm v12.31.0 装于 `C:\Users\Administrator\.pi\bin\pnpm.exe`（团队 PATH 共用）。pnpm12 破坏性变更：不再读 package.json `pnpm` 字段、`onlyBuiltDependencies` 已废弃 → web/pnpm-workspace.yaml 用 `allowBuilds: { esbuild: true }` 审批构建脚本（否则 ERR_PNPM_IGNORED_BUILDS 拦截 install）。
+- **2026-12-26** t7 契约缺口备案：architecture §5 暂无 /downloads 组端点，mock 先行实现 listDownloads/downloadAction(pause|resume|cancel)，联调时需 architect 确认或补入契约。
 
 ## 环境快照（2026-12-26 实测）
 
