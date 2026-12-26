@@ -136,6 +136,8 @@ export class CollectorPipeline {
     const lastRun = this.deps.taskRepo.loadCursor<string>(`lastrun:${rec.keyword}`);
     const pushedAfter = lastRun ? lastRun.slice(0, 10) : undefined; // YYYY-MM-DD
     const out: RepoSummary[] = [];
+    let failedPlans = 0;
+    let lastPlanError: string | undefined;
     const pushUnique = (r: RepoSummary) => {
       if (seen.has(r.fullName)) return;
       seen.add(r.fullName);
@@ -161,16 +163,26 @@ export class CollectorPipeline {
       }
       const q = `${plan.q}${sortSuffix({ minStars: this.deps.minStars, pushedAfter })}`;
       let page = 1;
-      for (;;) {
-        this.checkCancel(taskId);
-        const res = await this.deps.gateway.searchRepositories(q, { page, perPage: 30 });
-        for (const item of res.items) pushUnique(item);
-        this.deps.taskRepo.update(taskId, { progress: { ...this.deps.taskRepo.get(taskId)!.progress, discovered: out.length } });
-        this.syncQuota(taskId);
-        if (res.items.length < 30 || page >= MAX_PAGES) break;
-        page++;
+      try {
+        for (;;) {
+          this.checkCancel(taskId);
+          const res = await this.deps.gateway.searchRepositories(q, { page, perPage: 30 });
+          for (const item of res.items) pushUnique(item);
+          this.deps.taskRepo.update(taskId, { progress: { ...this.deps.taskRepo.get(taskId)!.progress, discovered: out.length } });
+          this.syncQuota(taskId);
+          if (res.items.length < 30 || page >= MAX_PAGES) break;
+          page++;
+        }
+      } catch (err) {
+        // OC-1 韧性：单个查询计划失败不拖垮整个任务，降级为事件并继续其余计划；
+        // 若所有计划都失败则抛出首个错误保留真实故障。
+        const msg = err instanceof Error ? err.message : String(err);
+        failedPlans += 1;
+        lastPlanError ??= msg;
+        this.deps.events?.emit('collect.degraded', { taskId, what: `查询计划「${plan.strategy}」失败（q=${q.slice(0, 80)}）：${msg}，已跳过该计划` });
       }
     }
+    if (out.length === 0 && failedPlans > 0 && failedPlans === plans.length) throw new Error(lastPlanError!);
     // 游标持久化：seen 截断上限 + lastrun=now（增量采集依据）
     this.deps.taskRepo.saveCursor(seenKey, [...seen].slice(-SEEN_CAP));
     this.deps.taskRepo.saveCursor(`lastrun:${rec.keyword}`, this.nowIso);

@@ -33,11 +33,14 @@ export class SqliteTaskRepo implements TaskRepo {
     const tr = this.transient.get(row.run_id ?? String(row.id));
     let progress: TaskRecord['progress'] = { discovered: 0, analyzed: 0, handedOff: 0 };
     try { if (row.progress) progress = JSON.parse(row.progress) as TaskRecord['progress']; } catch { /* 损坏回落默认 */ }
-    let params: { keyword?: string; strategies?: string[] } = {};
+    let params: { keyword?: string; keywords?: string | string[]; strategies?: string[] } = {};
     try { params = JSON.parse(row.params) as typeof params; } catch { /* 忽略 */ }
+    // OC-1 根因：CollectorService 存 params.keywords（可数组），此处必须同键读取，否则关键词恒为空 → q="" in:name,description → GitHub 422
+    const kwRaw = params.keyword ?? params.keywords;
+    const kw = Array.isArray(kwRaw) ? kwRaw.join(' ').trim() : (kwRaw ?? '').trim();
     return {
       id: row.run_id ?? String(row.id),
-      keyword: params.keyword ?? '',
+      keyword: kw,
       strategies: (params.strategies as TaskRecord['strategies']) ?? ['keyword'],
       status: row.status,
       stage: row.stage as TaskRecord['stage'],

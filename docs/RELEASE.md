@@ -1,19 +1,20 @@
 # GameAsset Hub v1.0.0 发布说明与交付清单（汇编稿）
 
 > 任务 t11 产出 · pm · 2026-12-26
-> **状态：汇编稿。** 发布闸门 = t15（RA/RB/OC-1 修复，data-eng）+ t16（qa-sec 二次回归）通过后方可打 tag `v1.0.0` 并定稿本文件；届时仅更新 §1 闸门行与 §6 已知问题。
+> **状态：定稿。** 闸门=t15+t16 通过（9/9）；t11 终验追加关闭 OC-1 残余项（见 §6），tag `v1.0.0` 打在最终 HEAD。
 
 ## 1. 发布闸门
 
 | 项 | 状态 |
 |---|---|
-| 单元/集成测试 vitest | 基线 64/64 绿（t8/t13 实测）；t16 后复跑为准 |
+| 单元/集成测试 vitest | **85/85 绿**（16 文件，t11 终验实测 2026-12-26） |
 | 严格类型检查 tsc --noEmit | 零错误（t8/t14 实测） |
 | E2E HTTP 套件 T0–T20 | 22/23 PASS（唯一 FAIL=D4，已由 t12 修复、t13 回归 ✅） |
 | 安全整改 S1/S2 | 已关闭（t14，commit d26a82d） |
 | 缺陷 D1/D4 | 已关闭（t12 修复 163b13a；t13 回归 ✅） |
-| 缺陷 RA/RB/OC-1 | **开放** → t15 修复中；t16 二次回归验证 |
-| Git tag v1.0.0 | 预案就绪，待闸门通过后打在最终 HEAD 并 `git push origin --tags` |
+| 缺陷 RA/RB/OC-1 | 已关闭（t15 修复 068c904；t16 回归 9/9） |
+| OC-1 残余项（真服务 422 根因） | 已关闭（t11 终验：task-repo keyword 键错配修复 + pipeline 单计划降级韧性，回归 9/9） |
+| Git tag v1.0.0 | 打在最终 HEAD 并 `git push origin --tags` |
 
 ## 2. 交付物清单
 
@@ -42,8 +43,8 @@
 
 ## 4. 真实测试结果基线（截至汇编稿）
 
-- vitest：12 文件 64 用例全绿（t8 集成后口径；t13 复跑同）。
-- 回归 regression-t13.mjs 真服务真请求：D1/D4/S1/S2 四项 ✅；RA/RB ❌（转 t15）；OC-1 观察项。
+- vitest：16 文件 85 用例全绿（t11 终验实测）。
+- 回归 regression-t13.mjs 真服务真请求：**9/9 PASS**（含 R1b OC-1 无 422；发现 270 候选后因匿名限流 tree 403 终止，属环境配额非代码缺陷）。
 - E2E T0–T20：22/23 PASS（FAIL=D4 已闭环）。
 - 冒烟：启动脚本 detached 自退出且 health ok；导入→检索→统计→设置回显→导出 csv→根路径 200 实链路通过（t8）。
 
@@ -55,9 +56,8 @@
 
 ## 6. 已知问题与限制（定稿时刷新）
 
-- RA：终态 cancel 返回 500（应 409）— t15 修复中。
-- RB：retry 返回 500 且任务卡 queued 不重执行 — t15 修复中。
-- OC-1：HTTP 关键词 search 偶发 422（组件级正常）— t15 一并处理。
+- OC-1 残余（已修）：真服务下关键词任务曾恒 422，根因=SqliteTaskRepo.map 读 `params.keyword` 而 CollectorService 存 `params.keywords` → q=`"" in:name,description`；修复后另加管线韧性：单个查询计划失败降级为 collect.degraded 事件继续其余计划，全部失败才落 failed。
+- 匿名 GitHub API 限流 60/h：未填 Token 时大候选集采集可能以 tree 403 中断（可在设置页填 Token 提额后重试）。
 - 压缩包解包依赖外部 7z，缺失时降级"仅登记不解包"。
 - AI 打标 v1 内置 NullProvider（不产生标注）；相似检测为占位。
 - UI 交互截图补验受委托会话浏览器审批限制（t9/t10 备案），captain 已安排根会话补验。
