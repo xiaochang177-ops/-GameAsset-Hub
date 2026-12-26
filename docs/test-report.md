@@ -52,6 +52,19 @@ HTTP 套件最终 **22/23 PASS**；唯一 FAIL = T16 事件流为空 → 缺陷 
 
 收尾两轮管线复跑遇 IP 级 403（含 tree/search/getRepository），T4–T6 记为 quota-blocked；其真实数据结论取自此前同脚本通过轮次（输出留档于会话记录）。happy-path 单轮全绿受节流影响未在本窗口重现，组件级证据（发现 210/交接 42 候选、许可判定、ETag）均已实测。
 
-## 6. 结论
+## 6. 回归章节（t13，D1/D4/S1/S2 修复后）
 
-闭环十环节在真实数据下全部走通（除 D1 阻断路径：任务创建后端点层可用、执行链待 D1 修复回归）；异常流、安全、持久化、重启恢复达标。**QA 判定：有条件通过** —— D1/D4 修复后需回归 T1（队列执行）与 T16（事件流）。
+套件 `tests/e2e/regression-t13.mjs`（真服务真请求），结果 **6/8 PASS**：
+
+- **R1 D1 ✅**：POST /tasks 返回 201 且初态 scanning（离开 queued），轮询至终态 failed（错误为 GitHub 匿名档 422/403，属外部配额非链路问题）——执行链已接线。
+- **R2 D4 ✅**：GET /events n=18，kinds 含 task.state/export/setting_change/task_state——事件写入生效。
+- **R5 S1 ✅**：PUT 明文 token 后 GET 回显 `ghp_…7890` 掩码形态，不再明文。
+- **R6 S2 ✅**：404 与 500 响应体均带 `{error:{code}}`（NOT_FOUND / INTERNAL_ERROR），envelope 统一。
+- **R7 t9 抽测 ✅**：search q=Duck hits=1（keys items/nextCursor/facets）、POST /export csv 201、downloads 无作业时 pause 跳过。
+- **RA ❌（新缺陷）**：对终态任务 POST /tasks/:id/cancel → 500 INTERNAL_ERROR「非法状态转移 illegal task transition」；应为 409 CONFLICT（或允许终态幂等取消）。转 data-eng。
+- **RB ❌（新缺陷）**：对 failed 任务 POST /tasks/:id/retry → 500 INTERNAL_ERROR（runner.retry 的 run_id 映射抛错），且库内状态停 queued 不重新执行（6s 轮询未离开 queued）——重试语义broken。转 data-eng。
+- 观察 OC-1：HTTP 路由关键词采集触发 search 422 Validation Failed（组件级同关键词正常），疑 collector service 查询拼装差异，低优先排查。
+
+## 7. 结论
+
+闭环十环节在真实数据下全部走通（除 D1 阻断路径：任务创建后端点层可用、执行链待 D1 修复回归）；异常流、安全、持久化、重启恢复达标。**QA 判定：有条件通过** —— D1/D4 修复后需回归 T1（队列执行）与 T16（事件流）。t13 回归确认 D1/D4/S1/S2 销项，新增 RA/RB 两项取消·重试语义缺陷待修后二次回归。
