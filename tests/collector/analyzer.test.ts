@@ -28,7 +28,7 @@ t('AC-6.2.1 清单排除 .git 内容、仅媒体文件', () => {
 
 t('动画命名覆盖图像归类为 animation', () => {
   const { manifest } = buildManifest([e('frames/run_sheet.png')]);
-  a.equal(manifest[0].kind, 'animation');
+  a.equal(manifest[0]!.kind, 'animation');
 });
 
 t('AC-6.2.2 >50MB 标记 bigFilePending，边界值不标', () => {
@@ -36,8 +36,8 @@ t('AC-6.2.2 >50MB 标记 bigFilePending，边界值不标', () => {
     e('big.png', BIG_FILE_BYTES + 1),
     e('edge.png', BIG_FILE_BYTES),
   ]);
-  a.equal(manifest[0].bigFilePending, true);
-  a.equal(manifest[1].bigFilePending, false);
+  a.equal(manifest[0]!.bigFilePending, true);
+  a.equal(manifest[1]!.bigFilePending, false);
 });
 
 t('活跃度分桶边界', () => {

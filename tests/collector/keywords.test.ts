@@ -23,16 +23,16 @@ t('escapeTerm 转义引号与反斜杠', () => {
 t('buildQueriesForTerm：keyword 策略覆盖名称+描述，readme 策略走 code search', () => {
   const plans = buildQueriesForTerm('pixel art rpg', ['keyword', 'readme']);
   a.equal(plans.length, 2);
-  const kw = plans[0];
+  const kw = plans[0]!;
   a.equal(kw.strategy, 'keyword');
   a.match(kw.q, /^"pixel art rpg" in:name,description$/);
-  const rd = plans[1];
+  const rd = plans[1]!;
   a.equal(rd.strategy, 'readme');
   a.match(rd.q, /in:file filename:README\.md$/);
 });
 
 t('topic 查询不加引号且取首个话题标签', () => {
-  const cat = KEYWORD_CATEGORIES[0];
+  const cat = KEYWORD_CATEGORIES[0]!;
   const p = buildTopicQuery(cat);
   a.equal(p.q, `topic:${cat.topics[0]}`);
   a.equal(p.strategy, 'topic');

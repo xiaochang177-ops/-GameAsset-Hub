@@ -15,9 +15,9 @@ export interface ReadmeFile {
 
 export interface GithubGateway {
   /** GET /search/repositories —— 分页由调用方按页驱动（per_page≤100，搜索限流独立） */
-  searchRepositories(q: string, opts: { page?: number; perPage?: number }): Promise<SearchPage>;
+  searchRepositories(q: string, opts?: { page?: number; perPage?: number }): Promise<SearchPage>;
   /** README 策略近似：GET /search/code?q={kw} in:file filename:README.md → 去重 full_name（需 token；未认证降级） */
-  searchReadmeMentions(kw: string, opts: { page?: number; perPage?: number }): Promise<string[]>;
+  searchReadmeMentions(kw: string, opts?: { page?: number; perPage?: number }): Promise<string[]>;
   getRepository(fullName: string): Promise<RepoSummary | null>;
   getReadme(fullName: string): Promise<ReadmeFile | null>;
   /** path 省略时探测根目录常见 LICENSE 文件名 */

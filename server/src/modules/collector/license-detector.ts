@@ -70,7 +70,7 @@ export function parseReadmeDeclaration(readmeMd: string): { spdx: string; excerp
   for (const re of patterns) {
     const m = readmeMd.match(re);
     if (!m) continue;
-    const raw = m[1].trim();
+    const raw = m[1]!.trim();
     const parsed = parseSpdxFromText(raw);
     if (parsed.spdx) return { spdx: parsed.spdx, excerpt: excerpt(m[0]) };
     // 原文直书 id（如 "CC-BY 4.0"）也接受规范化

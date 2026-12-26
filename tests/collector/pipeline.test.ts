@@ -118,7 +118,7 @@ t('AC-6.1.1 发现→分析→交接全链，分页聚合，候选字段完整',
   a.equal(done.progress.analyzed, 35);
   a.equal(done.progress.handedOff, 35);
   a.equal(batches.length, 2); // 25+10
-  const first = batches[0][0];
+  const first = batches[0]![0]!;
   a.ok(typeof first.candidate.stars === 'number');
   a.ok('licenseSpdx' in first.candidate);
   a.ok(first.candidate.pushedAt.length > 0);
@@ -208,7 +208,7 @@ t('许可证与清单联动：MIT+png 隔离待审；60MB 文件 bigFilePending'
   const p = new CollectorPipeline(mkDeps(gw, tr, { sink: { ingest: async (b) => { batches.push(b); } } }));
   const rec = p.createTask('pixel art rpg', ['keyword'], false);
   await p.runTask(rec.id);
-  const an = batches[0][0];
+  const an = batches[0]![0]!;
   a.equal(an.license.codeLicense, 'MIT');
   a.equal(an.license.quarantined, true);
   a.equal(an.manifest.length, 2); // .git 排除（AC-6.2.1）
@@ -228,5 +228,5 @@ t('README 策略未认证降级：发 collect.degraded 且不报错', async () =
   await p.runTask(rec.id);
   a.equal(tr.get(rec.id)!.status, 'done');
   a.ok(degraded.length >= 1); // 每个不支持的能力各发一次降级事件
-  a.match(degraded[0], /Token/);
+  a.match(degraded[0]!, /Token/);
 });

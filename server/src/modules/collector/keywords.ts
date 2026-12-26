@@ -116,7 +116,7 @@ export function buildQueryPlans(
 }
 
 /** 免费词搜索排序参数：star 降序 + 近期推送过滤可选（增量采集用 pushed:>date） */
-export function sortSuffix(opts: { minStars?: number; pushedAfter?: string }): string {
+export function sortSuffix(opts: { minStars?: number | undefined; pushedAfter?: string | undefined }): string {
   const bits: string[] = [];
   if (opts.minStars !== undefined) bits.push(`stars:>=${opts.minStars}`);
   if (opts.pushedAfter !== undefined) bits.push(`pushed:>=${opts.pushedAfter}`);

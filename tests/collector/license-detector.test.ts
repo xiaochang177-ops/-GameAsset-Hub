@@ -22,8 +22,8 @@ t('代码许可证 ≠ 资产许可证：根 MIT + 媒体资产 → 隔离', () 
   a.equal(v.quarantined, true);
   a.ok(v.reasons.some((r) => r.includes('不构成美术资产授权')));
   a.ok(v.evidence.length >= 1);
-  a.equal(v.evidence[0].source, 'root-license');
-  a.ok(v.evidence[0].excerpt.length <= 250); // 证据摘录有界
+  a.equal(v.evidence[0]!.source, 'root-license');
+  a.ok(v.evidence[0]!.excerpt.length <= 250); // 证据摘录有界
 });
 
 t('资产友好许可（CC0）直接作为资产授权，不隔离', () => {
@@ -58,15 +58,15 @@ t('子目录独立授权覆盖：assets/LICENSE CC-BY-SA → 资产许可取之'
 });
 
 t('无任何声明 + 无媒体 → 隔离且理由为未发现声明', () => {
-  const v = detectLicense({ ...base, hasMediaAssets: false });
+  const v = detectLicense({ ...base, hasMediaAssets: false, rootLicenseText: null });
   a.equal(v.quarantined, true);
   a.ok(v.reasons.some((r) => r.includes('未发现任何授权声明')));
 });
 
 t('API license 字段作为辅助证据（无文件时）', () => {
-  const v = detectLicense({ ...base, apiLicenseSpdx: 'MIT' });
+  const v = detectLicense({ ...base, apiLicenseSpdx: 'MIT', rootLicenseText: null });
   a.equal(v.codeLicense, 'MIT');
-  a.equal(v.evidence[0].source, 'api-field');
+  a.equal(v.evidence[0]!.source, 'api-field');
   a.equal(v.quarantined, true); // MIT 仍是代码证
 });
 
