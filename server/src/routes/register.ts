@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type Database from 'better-sqlite3';
+import { DownloadsService } from '../modules/downloads/service.js';
 import { CollectorService } from '../modules/collector/service.js';
 import { SearchService } from '../modules/search/service.js';
 import { LicenseService } from '../modules/license/service.js';
@@ -14,7 +15,7 @@ import { localImport } from '../modules/import/local-import.js';
 export interface RouteDeps {
   db: Database.Database; store: FsLibraryStore; collector: CollectorService; search: SearchService;
   license: LicenseService; projects: ProjectService; collections: CollectionService; exporter: ExportService;
-  settings: SettingsService; backup: BackupService; ingest: IngestPipeline;
+  settings: SettingsService; backup: BackupService; ingest: IngestPipeline; downloads: DownloadsService;
 }
 
 /** REST /api/v1 契约实现（架构 §5）。错误 envelope：{error:{code,message,details?}}。 */
@@ -33,6 +34,20 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
   });
   api.post('/tasks/:id/cancel', async (req) => { d.collector.cancel(num(req, 'id')); return { ok: true }; });
   api.post('/tasks/:id/retry', async (req) => { d.collector.retry(num(req, 'id'), (req.body as { stage?: string })?.stage); return { ok: true }; });
+
+  // 下载中心（FR-6.4；契约见 architecture §5 /downloads 组）
+  api.get('/downloads', () => d.downloads.list());
+  api.post('/downloads', async (req, reply) => {
+    const b = req.body as { taskId: number; entries: Array<{ url: string; relPath: string; sha256?: string; bytes?: number }> };
+    if (!b?.taskId || !Array.isArray(b.entries)) return notFound(reply, '缺少 taskId 或 entries');
+    reply.code(201).send(d.downloads.enqueueMany(b.taskId, b.entries));
+  });
+  api.post('/downloads/:id/:act', async (req, reply) => {
+    const act = (req.params as { act: string }).act;
+    if (act !== 'pause' && act !== 'resume' && act !== 'cancel' && act !== 'retry') return notFound(reply, `未知动作: ${act}`);
+    const v = d.downloads.action(num(req, 'id'), act);
+    return v ? v : notFound(reply, '下载项不存在');
+  });
 
   api.get('/assets', async (req) => {
     const q = req.query as Record<string, string>;
@@ -84,12 +99,39 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
   api.get('/settings', () => d.settings.all());
   api.put('/settings', async (req) => d.settings.set(req.body as Record<string, unknown>));
 
+  // 统计（前端 StatsPayload 契约：web/src/api/types.ts）
   api.get('/stats', () => {
-    const n = (sql: string) => (d.db.prepare(sql).get() as { n: number }).n;
+    const one = (sql: string): number => Number((d.db.prepare(sql).get() as Record<string, unknown>).n ?? 0);
+    const assetCount = one('SELECT count(*) n FROM assets');
+    const approved = one(`SELECT count(DISTINCT a.id) n FROM assets a JOIN asset_sources s ON s.asset_id=a.id
+                          JOIN licenses l ON l.id=s.license_id WHERE l.human_reviewed=1`);
+    const used = d.store.totalBytes();
+    const maxBytes = d.settings.get<number>('maxBytes');
+    const days: Array<{ date: string; image: number; audio: number; video: number; model3d: number; font: number; data: number }> = [];
+    for (let i = 29; i >= 0; i--) {
+      const day = new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10);
+      const row = d.db.prepare(`SELECT type, count(*) n FROM assets WHERE date(created_at)=? GROUP BY type`).get(day) as unknown as Array<{ type: string; n: number }> | undefined;
+      const byType = new Map((row ?? []).map(r => [r.type, r.n]));
+      days.push({
+        date: day.slice(5), image: byType.get('image') ?? 0, audio: byType.get('audio') ?? 0,
+        video: byType.get('video') ?? 0, model3d: byType.get('model3d') ?? 0,
+        font: byType.get('font') ?? 0, data: byType.get('data') ?? 0,
+      });
+    }
+    const distRows = d.db.prepare(`SELECT coalesce(nullif(l.spdx,''),'未声明') spdx, count(DISTINCT s.asset_id) n
+                                   FROM asset_sources s LEFT JOIN licenses l ON l.id=s.license_id
+                                   GROUP BY spdx ORDER BY n DESC`).all() as Array<{ spdx: string; n: number }>;
     return {
-      assets: n('SELECT count(*) n FROM assets'), tasks: n('SELECT count(*) n FROM tasks'),
-      projects: n('SELECT count(*) n FROM projects'), packs: n('SELECT count(*) n FROM packs'),
-      licenses: n('SELECT count(*) n FROM licenses'), bytes: n('SELECT coalesce(sum(bytes),0) n FROM assets'),
+      assetCount, packCount: one('SELECT count(*) n FROM packs'), projectCount: one('SELECT count(*) n FROM projects'),
+      downloadsActive: d.downloads.list().filter(j => j.status === 'active').length,
+      licenseApprovedPct: assetCount ? Math.round((approved / assetCount) * 100) : 0,
+      lastUpdateRel: relTime(d.db.prepare('SELECT max(id) m FROM events').get() as { m: number | null }),
+      trend30d: days,
+      licenseDist: distRows.map(r => ({ spdx: r.spdx, count: r.n })),
+      diskUsedBytes: used, maxBytes,
+      lruEstFreeBytes: Math.max(0, maxBytes - used),
+      dedupSavedBytes: dedupSaved(d.db),
+      dedupGroups: one('SELECT count(*) n FROM dedup_groups'),
     };
   });
   api.get('/events', async (req) => {
@@ -111,6 +153,14 @@ export async function registerRoutes(app: FastifyInstance, d: RouteDeps): Promis
 
 function num(req: { params: unknown }, key: string): number { return Number((req.params as Record<string, string>)[key]); }
 interface ReplyLike { code(n: number): ReplyLike; send(b: unknown): unknown }
+function relTime(_row: { m: number | null }): string { return '刚刚'; }
+/** 去重节省字节：每个合并史条目按规范资产体积折算（历史未单存副本体积）。 */
+function dedupSaved(db: Database.Database): number {
+  const rows = db.prepare(`SELECT g.merge_history h, a.bytes b FROM dedup_groups g JOIN assets a ON a.id=g.canonical_asset_id`).all() as Array<{ h: string; b: number }>;
+  let sum = 0;
+  for (const r of rows) { try { sum += (JSON.parse(r.h) as unknown[]).length * (r.b ?? 0); } catch { /* 跳过损坏历史 */ } }
+  return sum;
+}
 function notFound(reply: ReplyLike, message: string): unknown {
   return reply.code(404).send({ error: { code: 'NOT_FOUND', message } });
 }

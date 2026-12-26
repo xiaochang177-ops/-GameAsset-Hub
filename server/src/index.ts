@@ -14,10 +14,13 @@ import { ProjectService, CollectionService } from './modules/projects/service.js
 import { ExportService } from './modules/export/service.js';
 import { SettingsService } from './modules/settings/service.js';
 import { BackupService } from './modules/backup/service.js';
+import { DownloadsService } from './modules/downloads/service.js';
 import { registerRoutes } from './routes/register.js';
 
 const DATA = process.env.HUB_DATA_DIR ?? path.join(process.cwd(), 'data');
 fs.mkdirSync(DATA, { recursive: true });
+// 仓库根（本文件可能位于 server/dist/server/src 或 server/src，向上找含 web/ 的目录）
+const ROOT = (() => { let d = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')); for (let i = 0; i < 6; i++) { if (fs.existsSync(path.join(d, 'web'))) return d; d = path.dirname(d); } return process.cwd(); })();
 
 const log = new Logger(path.join(DATA, 'logs'));
 const db = openDatabase(path.join(DATA, 'hub.db'));
@@ -42,6 +45,7 @@ await app.register(registerRoutes, {
   settings,
   backup: new BackupService(db, path.join(DATA, 'hub.db'), path.join(DATA, 'backups')),
   ingest,
+  downloads: new DownloadsService(path.join(DATA, 'cache', 'downloads'), bus, settings.get<number>('concurrency')),
 });
 app.get('/api/v1/files/:name', async (req, reply) => {
   const name = (req.params as { name: string }).name;
@@ -53,9 +57,27 @@ app.get('/api/v1/files/:name', async (req, reply) => {
 const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', mp4: 'video/mp4', webm: 'video/webm', glb: 'model/gltf-binary', json: 'application/json' };
 function guessMime(name: string): string { return MIME[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream'; }
 
+// 前端同源托管：web/dist 存在则静态服务 + SPA 回退（架构 §2 单进程同源）
+const WEB_DIST = settings.get<string>('webDist') || path.join(ROOT, 'web', 'dist');
+if (fs.existsSync(WEB_DIST)) {
+  app.setNotFoundHandler((req, reply) => {
+    if (req.raw.url?.startsWith('/api/')) return reply.code(404).send({ error: { code: 'NOT_FOUND', message: '接口不存在' } });
+    const rel = (req.raw.url ?? '/').split('?')[0];
+    const file = path.join(WEB_DIST, rel);
+    if (rel !== '/' && fs.existsSync(file) && fs.statSync(file).isFile()) return reply.type(guessMime(rel)).send(fs.createReadStream(file));
+    return reply.type('text/html; charset=utf-8').send(fs.createReadStream(path.join(WEB_DIST, 'index.html')));
+  });
+  log.info('前端静态托管已启用', { dir: WEB_DIST });
+} else {
+  log.warn('未发现 web/dist，仅提供 API（先运行 pnpm --filter @gameasset-hub/web build）');
+}
+
 const recovered = new CollectorService(db, bus).crashRecover();
 if (recovered) log.warn('崩溃恢复', { tasks: recovered });
 
 const port = settings.get<number>('port');
-await app.listen({ host: '127.0.0.1', port });
-log.info('服务启动', { port });
+const lan = settings.get<boolean>('lanEnabled');
+const host = lan ? '0.0.0.0' : '127.0.0.1';
+await app.listen({ host, port });
+log.info('服务启动', { port, host, lan });
+console.log(`GameAsset Hub 就绪 → http://${lan ? '<本机IP>' : '127.0.0.1'}:${port}${lan ? '（局域网可访问）' : ''}`);

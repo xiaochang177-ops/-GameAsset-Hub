@@ -5,6 +5,8 @@ export const SETTINGS_DEFAULTS: Record<string, unknown> = {
   maxBytes: 40 * 1024 * 1024 * 1024,   // 40GB（OQ-2 / R3）
   concurrency: 2,
   port: 3210,
+  lanEnabled: false,          // 默认仅本机监听；开启后绑 0.0.0.0（局域网访问）
+  webDist: '',                // 前端静态目录，空则自动探测 web/dist
   cleanupEnabled: true,
   githubToken: '',
   proxy: '',

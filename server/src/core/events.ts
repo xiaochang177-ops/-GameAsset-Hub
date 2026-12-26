@@ -2,7 +2,8 @@
  *  合并口径：同时支持泛型 on(handler)/emit(event) 与主题式 on(topic, fn)/emit(topic, payload)。 */
 export type HubEventKind =
   | 'task_state' | 'license_change' | 'cleanup' | 'dedup_merge' | 'export' | 'setting_change' | 'integrity'
-  | 'task.state' | 'collect.candidates' | 'collect.degraded' | 'collect.handoff';
+  | 'task.state' | 'collect.candidates' | 'collect.degraded' | 'collect.handoff'
+  | 'download.done' | 'download.failed';
 
 export interface HubEvent { kind: HubEventKind; payload: Record<string, unknown> }
 type Handler = (e: HubEvent) => void;

@@ -3,13 +3,13 @@
 
 import t from 'node:test';
 import a from 'node:assert/strict';
-import { CollectorPipeline } from '../../server/src/modules/collector/pipeline.ts';
-import type { PipelineDeps } from '../../server/src/modules/collector/pipeline.ts';
-import { RateGate } from '../../server/src/modules/collector/rate-limiter.ts';
-import { EventBus } from '../../server/src/core/events.ts';
-import type { CandidateAnalysis, RepoSummary, TaskRecord, TaskStatus, TreeEntry } from '../../server/src/core/types.ts';
-import type { GithubGateway, SearchPage, ReadmeFile } from '../../server/src/core/ports/github-gateway.ts';
-import type { TaskRepo } from '../../server/src/core/ports/task-repo.ts';
+import { CollectorPipeline } from '../../server/src/modules/collector/pipeline.js';
+import type { PipelineDeps } from '../../server/src/modules/collector/pipeline.js';
+import { RateGate } from '../../server/src/modules/collector/rate-limiter.js';
+import { EventBus } from '../../server/src/core/events.js';
+import type { CandidateAnalysis, RepoSummary, TaskRecord, TaskStatus, TreeEntry } from '../../server/src/core/types.js';
+import type { GithubGateway, SearchPage, ReadmeFile } from '../../server/src/core/ports/github-gateway.js';
+import type { TaskRepo } from '../../server/src/core/ports/task-repo.js';
 
 // ── 内存实现 ──────────────────────────────────────────────────────────────
 function repo(fullName: string, over: Partial<RepoSummary> = {}): RepoSummary {

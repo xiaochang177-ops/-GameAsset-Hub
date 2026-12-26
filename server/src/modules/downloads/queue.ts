@@ -54,6 +54,11 @@ export class DownloadQueue extends EventEmitter {
 
   taskItems(taskId: number): DownloadItem[] { return [...this.items.values()].filter(i => i.taskId === taskId); }
 
+  /** 全量条目快照（供 /api/v1/downloads 投影）。 */
+  list(): DownloadItem[] { return [...this.items.values()]; }
+
+  find(id: number): DownloadItem | undefined { return this.items.get(id); }
+
   /** 检查点取消：仅丢弃 pending；进行中的在下一个块边界停止（此处以标志模拟）。 */
   cancelTask(taskId: number): void {
     for (const it of this.taskItems(taskId)) if (it.status === 'pending') it.status = 'skipped';

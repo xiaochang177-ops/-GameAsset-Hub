@@ -1,6 +1,6 @@
 import t from 'node:test';
 import a from 'node:assert/strict';
-import { RateGate, computeBackoff, RATE_TIERS, gatedCall } from '../../server/src/modules/collector/rate-limiter.ts';
+import { RateGate, computeBackoff, RATE_TIERS, gatedCall } from '../../server/src/modules/collector/rate-limiter.js';
 
 /** 可控时钟+睡眠队列：sleep 立即推进虚拟时间并记录请求 */
 function fakeClock() {

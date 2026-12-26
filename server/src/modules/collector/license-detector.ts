@@ -2,7 +2,7 @@
 // 核心规则：代码许可证 ≠ 美术资产许可证 —— 根 LICENSE 为代码型许可且仓内含媒体资产、
 // 无子目录覆盖、README 未声明时，资产许可判「不明」并隔离标记（quarantined），进审核队列。
 
-import type { LicenseEvidence, LicenseVerdict } from '../../core/types.ts';
+import type { LicenseEvidence, LicenseVerdict } from '../../core/types.js';
 
 /** SPDX 识别表：正则 → 标准 id（顺序即优先级，特例在前） */
 const SPDX_PATTERNS: ReadonlyArray<[RegExp, string]> = [

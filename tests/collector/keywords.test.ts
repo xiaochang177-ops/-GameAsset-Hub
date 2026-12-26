@@ -3,7 +3,7 @@ import a from 'node:assert/strict';
 import {
   KEYWORD_CATEGORIES, buildQueriesForTerm, buildTopicQuery, buildQueryPlans,
   escapeTerm, sortSuffix, DEFAULT_STRATEGIES,
-} from '../../server/src/modules/collector/keywords.ts';
+} from '../../server/src/modules/collector/keywords.js';
 
 t('关键词库：每类别含中英文术语与话题', () => {
   a.ok(KEYWORD_CATEGORIES.length >= 6);

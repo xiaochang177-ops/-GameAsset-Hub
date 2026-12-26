@@ -1,7 +1,7 @@
 // 候选仓库分析（FR-6.2）：清单解析（排除 .git、>50MB 大文件待审 AC-6.2.2）、
 // 类别提示、活跃度分桶、预览图提取。纯函数集合，可单测。
 
-import type { ActivityBucket, AssetKindHint, ManifestEntry, RepoSummary, TreeEntry } from '../../core/types.ts';
+import type { ActivityBucket, AssetKindHint, ManifestEntry, RepoSummary, TreeEntry } from '../../core/types.js';
 
 export const BIG_FILE_BYTES = 50 * 1024 * 1024; // AC-6.2.2：>50MB 标记待审不自动下载
 

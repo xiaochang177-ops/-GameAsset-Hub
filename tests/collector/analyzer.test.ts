@@ -1,7 +1,7 @@
 import t from 'node:test';
 import a from 'node:assert/strict';
-import { buildManifest, classifyPath, activityOf, extractPreviewImage, hintKinds, BIG_FILE_BYTES } from '../../server/src/modules/collector/analyzer.ts';
-import type { TreeEntry } from '../../server/src/core/types.ts';
+import { buildManifest, classifyPath, activityOf, extractPreviewImage, hintKinds, BIG_FILE_BYTES } from '../../server/src/modules/collector/analyzer.js';
+import type { TreeEntry } from '../../server/src/core/types.js';
 
 const e = (path: string, size = 1024): TreeEntry => ({ path, mode: '100644', type: 'blob', size, sha: 'x' });
 

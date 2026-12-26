@@ -1,6 +1,6 @@
 import t from 'node:test';
 import a from 'node:assert/strict';
-import { canTransition, assertTransition, isTerminal, recoverCrashed, RETRYABLE_STAGES } from '../../server/src/core/state-machine.ts';
+import { canTransition, assertTransition, isTerminal, recoverCrashed, RETRYABLE_STAGES } from '../../server/src/core/state-machine.js';
 
 t('PRD 主链转换合法', () => {
   a.ok(canTransition('queued', 'scanning'));

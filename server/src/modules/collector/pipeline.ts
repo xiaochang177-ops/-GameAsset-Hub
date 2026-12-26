@@ -4,17 +4,17 @@
 // 配额：RateGate 内部等待，任务台经 taskRepo 暴露 quotaRemaining/backoffUntil（AC-6.1.2，不报错终止）。
 
 import { randomUUID } from 'node:crypto';
-import type { EventBus } from '../../core/events.ts';
-import type { GithubGateway } from '../../core/ports/github-gateway.ts';
-import type { IngestSink } from '../../core/ports/ingest-sink.ts';
-import type { Logger } from '../../core/ports/logger.ts';
-import type { TaskRepo } from '../../core/ports/task-repo.ts';
-import { assertTransition, recoverCrashed } from '../../core/state-machine.ts';
-import type { CandidateAnalysis, QueryPlan, RepoSummary, SearchStrategy, TaskRecord, TaskStage } from '../../core/types.ts';
-import { activityOf, buildManifest, extractPreviewImage, hintKinds } from './analyzer.ts';
-import { detectLicense } from './license-detector.ts';
-import { KEYWORD_CATEGORIES, buildQueriesForTerm, buildTopicQuery, sortSuffix } from './keywords.ts';
-import type { RateGate } from './rate-limiter.ts';
+import type { EventBus } from '../../core/events.js';
+import type { GithubGateway } from '../../core/ports/github-gateway.js';
+import type { IngestSink } from '../../core/ports/ingest-sink.js';
+import type { Logger } from '../../core/ports/logger.js';
+import type { TaskRepo } from '../../core/ports/task-repo.js';
+import { assertTransition, recoverCrashed } from '../../core/state-machine.js';
+import type { CandidateAnalysis, QueryPlan, RepoSummary, SearchStrategy, TaskRecord, TaskStage } from '../../core/types.js';
+import { activityOf, buildManifest, extractPreviewImage, hintKinds } from './analyzer.js';
+import { detectLicense } from './license-detector.js';
+import { KEYWORD_CATEGORIES, buildQueriesForTerm, buildTopicQuery, sortSuffix } from './keywords.js';
+import type { RateGate } from './rate-limiter.js';
 
 export const CANCELLED = Symbol('cancelled');
 const SEEN_CAP = 5000;          // 增量去重游标上限

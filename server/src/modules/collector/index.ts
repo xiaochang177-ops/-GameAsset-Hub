@@ -1,10 +1,10 @@
 // collector 模块出口：组合管线+调度器，对外面 = createTask/discover/retry/cancel（architecture §3）。
 
-import { CollectorPipeline } from './pipeline.ts';
-import type { PipelineDeps } from './pipeline.ts';
-import { CollectorScheduler } from './scheduler.ts';
-import type { SchedulerDeps } from './scheduler.ts';
-import type { SearchStrategy, TaskRecord } from '../../core/types.ts';
+import { CollectorPipeline } from './pipeline.js';
+import type { PipelineDeps } from './pipeline.js';
+import { CollectorScheduler } from './scheduler.js';
+import type { SchedulerDeps } from './scheduler.js';
+import type { SearchStrategy, TaskRecord } from '../../core/types.js';
 
 export interface CollectorHandle {
   createTask(keyword: string, strategies?: readonly SearchStrategy[], start?: boolean): TaskRecord;
@@ -31,10 +31,10 @@ export function createCollector(deps: PipelineDeps, sched?: Partial<Omit<Schedul
   };
 }
 
-export { CollectorPipeline } from './pipeline.ts';
-export { CollectorScheduler } from './scheduler.ts';
-export * from './keywords.ts';
-export * from './analyzer.ts';
-export * from './license-detector.ts';
-export { RateGate, computeBackoff, RATE_TIERS } from './rate-limiter.ts';
-export type { RateGateOptions, GateSnapshot, RateResource } from './rate-limiter.ts';
+export { CollectorPipeline } from './pipeline.js';
+export { CollectorScheduler } from './scheduler.js';
+export * from './keywords.js';
+export * from './analyzer.js';
+export * from './license-detector.js';
+export { RateGate, computeBackoff, RATE_TIERS } from './rate-limiter.js';
+export type { RateGateOptions, GateSnapshot, RateResource } from './rate-limiter.js';

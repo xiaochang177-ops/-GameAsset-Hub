@@ -232,10 +232,13 @@ END;
 | projects | `GET/POST /projects` · `GET/DELETE /projects/:id` · `PUT /projects/:id/items {assetIds[],mode:add|remove}` · `GET /projects/:id/license-summary` | FR-6.10（聚合"需署名 ×n"，AC-6.10.2） |
 | collections | `GET/POST /collections` · `PUT /collections/:id/items` | 轻量分组 |
 | export | `POST /export {assetIds[], format:'csv'|'json', copyFiles?:bool, targetDir?}` | 版权证据包（AC-6.11.1；未声明资产不入"可商用"结果，AC-6.3.2） |
+| downloads | `GET /downloads` · `POST /downloads {taskId, entries[{url,relPath,sha256?,bytes?}]}` · `POST /downloads/:id/(pause\|resume\|cancel\|retry)` | FR-6.4 下载中心；视图载荷即前端 `DownloadJob`（id/taskId/fileName/bytes/receivedBytes/speedBps/phase/status/degraded/bigFilePending/resumed/finishedAt），进行中置前（t8 联调补入契约缺口） |
 | settings | `GET/PUT /settings {maxBytes,concurrency,port,cleanupEnabled,githubToken,libraryRoot?}` | AC-6.11.2 回显 |
-| stats | `GET /stats` | 首页六统计卡 |
+| stats | `GET /stats` | 仪表盘/统计区；载荷严格对齐前端 `StatsPayload`（assetCount/packCount/projectCount/downloadsActive/licenseApprovedPct/lastUpdateRel/trend30d[30]/licenseDist/diskUsedBytes/maxBytes/lruEstFreeBytes/dedupSavedBytes/dedupGroups） |
 | events | `GET /events?kind=&cursor=` | 审计事件流 |
 | system | `GET /health` · `POST /system/backup` · `GET /system/restore/status` | §8 备份恢复触发 |
+
+**t8 集成定稿补充**：① 监听策略——默认 `127.0.0.1`，设置键 `lanEnabled=true` 时绑 `0.0.0.0`（局域网访问），端口取 `port`；② 前端同源托管——存在 `web/dist`（或 `webDist` 覆盖）时由 `setNotFoundHandler` 提供静态文件 + SPA 回退到 index.html，`/api/*` 仍返回 JSON 404 envelope；③ 事件种类扩展 `download.done`/`download.failed`，经迁移 `002_events_download_kinds.sql` 重建 events 表放宽 CHECK；④ 一键启动落地为 `scripts/start.bat` + `scripts/start.ps1`（Node 定位→tools/pnpm.cjs 引导→装依赖→建前端→后台起服→健康轮询→开浏览器），停止用 `scripts/stop.ps1`。
 
 示例 — 创建任务：`POST /api/v1/tasks {"keywords":"pixel art rpg"}` → `201 {"id":7,"status":"queued",...}`；搜索：`GET /api/v1/search?q=古风 UI&facets=type,license` → `{"items":[…],"nextCursor":null,"facets":{"type":{"image":12,…}}}`。
 

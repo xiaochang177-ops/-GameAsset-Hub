@@ -1,10 +1,10 @@
 // 增量采集与定时任务（FR-6.1 延伸）：周期 tick 按类别建任务；增量语义由 pipeline 的
 // seen/lastrun 游标承担（pushed:>lastRun 过滤 + 已见仓库跳过）。启动时崩溃恢复委托 pipeline。
 
-import { KEYWORD_CATEGORIES } from './keywords.ts';
-import type { CollectorPipeline } from './pipeline.ts';
-import type { TaskRepo } from '../../core/ports/task-repo.ts';
-import type { SearchStrategy } from '../../core/types.ts';
+import { KEYWORD_CATEGORIES } from './keywords.js';
+import type { CollectorPipeline } from './pipeline.js';
+import type { TaskRepo } from '../../core/ports/task-repo.js';
+import type { SearchStrategy } from '../../core/types.js';
 
 export interface SchedulerDeps {
   pipeline: CollectorPipeline;

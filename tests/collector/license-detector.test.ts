@@ -1,6 +1,6 @@
 import t from 'node:test';
 import a from 'node:assert/strict';
-import { detectLicense, parseSpdxFromText, parseReadmeDeclaration, CODE_LICENSES, ASSET_LICENSES } from '../../server/src/modules/collector/license-detector.ts';
+import { detectLicense, parseSpdxFromText, parseReadmeDeclaration, CODE_LICENSES, ASSET_LICENSES } from '../../server/src/modules/collector/license-detector.js';
 
 const NOW = '2026-12-26T00:00:00.000Z';
 const base = { subdirLicenses: [], readmeText: null, apiLicenseSpdx: null, hasMediaAssets: true, nowIso: NOW };

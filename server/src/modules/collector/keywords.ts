@@ -2,7 +2,7 @@
 // GitHub repository search 限定符：in:name、in:description、topics:；README 无仓库级限定符，
 // 用 code search（filename:README.md）近似并去重 full_name（需 token，未认证降级登记 R5）。
 
-import type { QueryPlan, SearchStrategy } from '../../core/types.ts';
+import type { QueryPlan, SearchStrategy } from '../../core/types.js';
 
 export interface KeywordCategory {
   id: string;
